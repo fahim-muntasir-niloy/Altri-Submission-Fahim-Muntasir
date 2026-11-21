@@ -41,7 +41,7 @@ export function TeamOverview() {
   }
 
   return (
-    <main className="mx-auto grid max-w-[1240px] gap-6 px-4 pt-8 pb-16">
+    <main className="mx-auto grid max-w-[1760px] gap-6 px-4 pt-8 pb-16 sm:px-6 lg:px-8">
       <div>
         {team.data ? (
           <h1 className="text-[34px] leading-tight font-semibold tracking-[-0.8px]">{team.data.name}</h1>
@@ -57,12 +57,18 @@ export function TeamOverview() {
           </p>
         )}
       </div>
-      <ScorecardCard teamId={teamId} />
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
-        <IssuesCard teamId={teamId} />
-        <TodosCard teamId={teamId} />
+      {/* Main column: Scorecard, Rocks, Issues. To-Dos run down the right side on wide
+          screens and come last when the columns stack. */}
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(340px,400px)]">
+        <div className="grid min-w-0 gap-6 lg:col-start-1">
+          <ScorecardCard teamId={teamId} />
+          <RocksCard teamId={teamId} />
+          <IssuesCard teamId={teamId} />
+        </div>
+        <div className="min-w-0 lg:col-start-2 lg:row-start-1">
+          <TodosCard teamId={teamId} />
+        </div>
       </div>
-      <RocksCard teamId={teamId} />
     </main>
   );
 }

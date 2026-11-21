@@ -27,7 +27,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <>
       <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur">
-        <div className="mx-auto flex h-[72px] max-w-[1240px] items-center gap-3 px-4 sm:gap-4">
+        <div className="mx-auto flex h-[72px] max-w-[1760px] items-center gap-3 px-4 sm:gap-4 sm:px-6 lg:px-8">
           <Link href="/" className="rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring/40">
             <Brand compact />
           </Link>

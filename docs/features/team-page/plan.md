@@ -24,6 +24,8 @@ Out of scope here: the meeting page and the Start / Join meeting control (next f
 
 ### UI
 
+- **Layout:** content up to 1760px wide (header matches). Main column: Scorecard, Rocks, Issues; To-Dos in a 340-400px column on the right. Below `lg` everything stacks, To-Dos last.
+
 - **Scorecard:** table, sticky Measurable column, 13 week columns, last closed week shaded, "This week" marked. Each cell shows the value with ✓ / ✕ / ○. Off-track cells get the error tint. Clicking a cell opens a popover: score input (react-hook-form + zod), Save, Clear, the status, and on off-track cells "Make it an Issue" (shows the created or already-open Issue). The table scrolls horizontally on small screens.
 - **Issues:** tabs Unsolved / Solved. Add form (title + optional priority). Rows: priority select (5 high … 1 low, or none), title, owner, opened date, source chip (Measurable · week). Actions: "Solve" (inline form, note required) and "+ To-Do" (inline form, title + owner from members who can own, due in 7 days from the API).
 - **Issues by priority (donut):** in the Unsolved tab, a shadcn `chart` (Recharts) donut of unsolved Issues by priority, total in the middle, legend with counts beside it (doubles as the table view). Hovering a slice shows the priority, the count and the Issue titles. Priority is ordinal, so the colours are one hue light to dark (the dataviz guide's blue ramp; DESIGN.md's chart-1 is the same blue), flipped in dark mode so priority 5 stays the most prominent; "No priority" is neutral grey. Both ramps pass the dataviz ordinal checks (`validate_palette.js --ordinal`). Colours live as `--priority-*` tokens in `globals.css`.
