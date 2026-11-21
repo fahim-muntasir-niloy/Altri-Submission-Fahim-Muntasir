@@ -1,8 +1,12 @@
+import json
+from pathlib import Path
+
 from fastapi.testclient import TestClient
 
 from tests.api.conftest import AsUser
 
 LEAD = "/teams/team_lead"
+REPORT = Path(__file__).resolve().parents[3] / "rules_report.json"
 
 
 def test_todos_flag_overdue(client: TestClient, as_user: AsUser) -> None:
@@ -26,6 +30,23 @@ def test_completion_defaults_to_last_closed_week(client: TestClient, as_user: As
         f"{LEAD}/todos/completion", params={"week_start": "2026-10-19"}, headers=headers
     ).json()
     assert empty["rate_percent"] is None and empty["meets_target"] is None
+
+
+def test_completion_by_week_matches_the_rules_report(client: TestClient, as_user: AsUser) -> None:
+    weeks = client.get(f"{LEAD}/todos/completion/weeks", headers=as_user("u5")).json()
+    report = json.loads(REPORT.read_text())["teams"]["team_lead"]["todo_completion"]
+    assert [w["week_start"] for w in weeks] == list(report)
+    for week in weeks:
+        expected = report[week["week_start"]]
+        if expected is None:
+            assert (week["due"], week["rate_percent"], week["meets_target"]) == (0, None, None)
+        else:
+            assert {k: week[k] for k in expected} == expected
+
+
+def test_completion_by_week_needs_team_access(client: TestClient, as_user: AsUser) -> None:
+    response = client.get("/teams/team_sales/todos/completion/weeks", headers=as_user("u5"))
+    assert response.status_code == 403
 
 
 def test_mark_done_and_undo(client: TestClient, as_user: AsUser) -> None:

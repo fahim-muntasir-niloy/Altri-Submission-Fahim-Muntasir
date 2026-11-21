@@ -5,7 +5,7 @@ from fastapi import APIRouter
 from app.core import clock
 from app.dependencies.access import TeamRead, TeamWrite
 from app.dependencies.db import Session
-from app.rules.weeks import last_closed_week
+from app.rules.weeks import last_closed_week, week_of, weeks_ending
 from app.schemas.todos import CompletionOut, TodoOut, TodoUpdateIn
 from app.services import todos
 from app.utils.errors import READ_ERRORS, WRITE_ERRORS, error_responses
@@ -35,6 +35,16 @@ async def completion(
 ) -> CompletionOut:
     week = week_start or last_closed_week(clock.now())
     return await todos.completion(session, access, week)
+
+
+@router.get(
+    "/completion/weeks",
+    summary="To-Do completion for each of the 13 Scorecard weeks, ending with the current one",
+    response_model=list[CompletionOut],
+    responses=READ_ERRORS,
+)
+async def completion_weeks(access: TeamRead, session: Session) -> list[CompletionOut]:
+    return await todos.completion_by_week(session, access, weeks_ending(week_of(clock.now())))
 
 
 @router.patch(

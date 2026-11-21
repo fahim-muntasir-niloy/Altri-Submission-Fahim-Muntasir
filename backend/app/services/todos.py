@@ -63,11 +63,15 @@ async def list_todos(
     return [_out(t, users, titles, today) for t in todos]
 
 
-async def completion(session: AsyncSession, access: TeamAccess, week: date) -> CompletionOut:
+async def _team_facts(session: AsyncSession, access: TeamAccess) -> list[TodoFacts]:
     todos = (
         await session.scalars(select(models.Todo).where(models.Todo.team_id == access.team_id))
     ).all()
-    result = completion_for_week([_facts(t) for t in todos], week)
+    return [_facts(t) for t in todos]
+
+
+def _completion_out(facts: list[TodoFacts], week: date) -> CompletionOut:
+    result = completion_for_week(facts, week)
     if result is None:
         return CompletionOut(week_start=week, due=0, done=0, rate_percent=None, meets_target=None)
     return CompletionOut(
@@ -77,6 +81,18 @@ async def completion(session: AsyncSession, access: TeamAccess, week: date) -> C
         rate_percent=result.rate_percent,
         meets_target=result.meets_target,
     )
+
+
+async def completion(session: AsyncSession, access: TeamAccess, week: date) -> CompletionOut:
+    return _completion_out(await _team_facts(session, access), week)
+
+
+async def completion_by_week(
+    session: AsyncSession, access: TeamAccess, weeks: list[date]
+) -> list[CompletionOut]:
+    """One completion per week, from a single read of the team's To-Dos."""
+    facts = await _team_facts(session, access)
+    return [_completion_out(facts, week) for week in weeks]
 
 
 async def set_done(
