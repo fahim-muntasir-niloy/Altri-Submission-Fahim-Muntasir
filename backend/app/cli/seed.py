@@ -6,6 +6,7 @@ python -m app.cli.seed --reset    empty our tables first: the fresh state the ru
 
 import argparse
 import json
+from dataclasses import asdict
 from datetime import date, datetime
 from decimal import Decimal
 from pathlib import Path
@@ -18,6 +19,9 @@ from sqlalchemy.dialects.postgresql import insert
 from app import models
 from app.core.config import get_settings
 from app.models import Base
+from app.rules.measurables import Goal
+from app.rules.meetings import summarize_meeting
+from app.rules.weeks import last_closed_week
 
 DEFAULT_SEED_FILE = Path(__file__).resolve().parents[3] / "seed" / "seed.json"
 
@@ -219,7 +223,33 @@ def _rows(seed: SeedData) -> dict[Table, list[dict[str, Any]]]:
             }
             for t in seed.todos
         ],
+        models.MeetingSummarySnapshot.__table__: [_summary_row(seed, m) for m in seed.meetings],
     }
+
+
+def _summary_row(seed: SeedData, meeting: SeedMeeting) -> dict[str, Any]:
+    """The snapshot the meeting would have written when it ended, from the same rule."""
+    reviewed = last_closed_week(meeting.started_at)
+    measurables = [m for m in seed.measurables if m.team_id == meeting.team_id]
+    scores = {s.measurable_id: s.value for s in seed.scores if s.week_start == reviewed}
+    summary = summarize_meeting(
+        started_at=meeting.started_at,
+        goals={m.id: Goal(m.goal.type, m.goal.value, m.goal.min, m.goal.max) for m in measurables},
+        scores=scores,
+        issues_solved=[
+            i.id
+            for i in seed.issues
+            if _meeting_during(seed.meetings, i.team_id, i.solved_at) == meeting.id
+        ],
+        todos_created=[
+            t.id
+            for t in seed.todos
+            if _meeting_during(seed.meetings, t.team_id, t.created_at) == meeting.id
+        ],
+        attendee_ids=meeting.attendee_ids,
+        ratings=[r.rating for r in meeting.ratings],
+    )
+    return {"meeting_id": meeting.id, **asdict(summary), "created_at": meeting.ended_at}
 
 
 def reset(conn: Connection) -> None:

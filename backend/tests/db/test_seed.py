@@ -1,8 +1,11 @@
+from datetime import UTC, datetime
+
 import pytest
 from sqlalchemy import Connection, text
 from sqlalchemy.exc import IntegrityError
 
 from app.cli import seed
+from app.cli.rules_report import build_report
 
 
 def _count(conn: Connection, table: str) -> int:
@@ -23,6 +26,7 @@ def test_seed_loads_every_record(seeded: Connection) -> None:
     assert _count(seeded, "meeting") == len(data.meetings)
     assert _count(seeded, "meeting_attendee") == sum(len(m.attendee_ids) for m in data.meetings)
     assert _count(seeded, "meeting_rating") == sum(len(m.ratings) for m in data.meetings)
+    assert _count(seeded, "meeting_summary") == len(data.meetings)
 
 
 def test_rerun_inserts_nothing_and_keeps_user_changes(seeded: Connection) -> None:
@@ -109,3 +113,16 @@ def test_new_issue_allowed_once_the_existing_one_is_solved(seeded: Connection) -
 )
 def test_database_rejects_invalid_rows(seeded: Connection, case: str, sql: str) -> None:
     _rejects(seeded, sql)
+
+
+def test_seeded_meeting_snapshots_match_the_rules_report(seeded: Connection) -> None:
+    report = build_report(seeded, datetime(2026, 11, 11, 15, tzinfo=UTC))["teams"]["team_lead"]
+    rows = seeded.execute(text("SELECT * FROM meeting_summary ORDER BY meeting_id")).mappings()
+    for row in rows:
+        expected = report["meetings"][row["meeting_id"]]
+        assert row["scorecard_week"].isoformat() == expected["scorecard_week"]
+        assert row["measurable_status"] == expected["measurable_status"]
+        assert row["issues_solved"] == expected["issues_solved"]
+        assert row["todos_created"] == expected["todos_created"]
+        assert row["attendee_ids"] == expected["attendee_ids"]
+        assert float(row["rating"]) == expected["rating"]

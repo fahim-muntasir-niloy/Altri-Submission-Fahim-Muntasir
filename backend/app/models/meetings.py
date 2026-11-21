@@ -1,18 +1,22 @@
-from datetime import datetime
+from datetime import date, datetime
+from decimal import Decimal
 
 from sqlalchemy import (
     CheckConstraint,
+    Date,
     ForeignKey,
     ForeignKeyConstraint,
     Index,
+    Numeric,
     SmallInteger,
     Text,
     UniqueConstraint,
     text,
 )
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.models.base import Base, Timestamp, generated_id
+from app.models.base import Base, Timestamp, generated_id, is_monday
 
 
 class Meeting(Base):
@@ -67,5 +71,28 @@ class MeetingRating(Base):
             ["meeting_attendee.meeting_id", "meeting_attendee.user_id"],
             ondelete="CASCADE",
         ),
+        CheckConstraint("rating BETWEEN 1 AND 10", name="rating_range"),
+    )
+
+
+class MeetingSummarySnapshot(Base):
+    """Written once when a meeting ends and never updated, so later edits to scores, Issues
+    or To-Dos can't change what a past meeting's summary says (decisions.md §5)."""
+
+    __tablename__ = "meeting_summary"
+
+    meeting_id: Mapped[str] = mapped_column(
+        ForeignKey("meeting.id", ondelete="CASCADE"), primary_key=True
+    )
+    scorecard_week: Mapped[date] = mapped_column(Date)
+    measurable_status: Mapped[dict[str, str]] = mapped_column(JSONB)
+    issues_solved: Mapped[list[str]] = mapped_column(ARRAY(Text))
+    todos_created: Mapped[list[str]] = mapped_column(ARRAY(Text))
+    attendee_ids: Mapped[list[str]] = mapped_column(ARRAY(Text))
+    rating: Mapped[Decimal | None] = mapped_column(Numeric(3, 1))
+    created_at: Mapped[datetime] = mapped_column(Timestamp)
+
+    __table_args__ = (
+        is_monday("scorecard_week"),
         CheckConstraint("rating BETWEEN 1 AND 10", name="rating_range"),
     )

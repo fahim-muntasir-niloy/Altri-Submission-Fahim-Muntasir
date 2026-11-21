@@ -18,7 +18,7 @@ from app.core import clock
 from app.core.config import get_settings
 from app.rules.issues import IssueFacts, unsolved_in_order
 from app.rules.measurables import Goal, measurable_status
-from app.rules.meetings import meeting_rating
+from app.rules.meetings import summarize_meeting
 from app.rules.rocks import MilestoneFacts, rock_progress, rock_status
 from app.rules.todos import Completion, TodoFacts, completion_for_week, is_overdue
 from app.rules.weeks import last_closed_week, local_date, quarter_of, week_of, weeks_ending
@@ -108,25 +108,31 @@ def _team_report(data: _Data, team_id: str, now: datetime) -> Json:
         }
 
     meetings: Json = {}
+    goals = {m.id: _goal(m) for m in data.measurables[team_id]}
     for meeting in data.meetings[team_id]:
         if meeting.ended_at is None:
             continue
         reviewed = last_closed_week(meeting.started_at)
-        rating = meeting_rating(data.ratings[meeting.id])
-        meetings[meeting.id] = {
-            "scorecard_week": reviewed.isoformat(),
-            # As the team saw it then: the reviewed week had closed, so no score is off track.
-            "measurable_status": _statuses_for_week(
-                data, team_id, reviewed, week_of(meeting.started_at)
-            ),
-            "issues_solved": sorted(
+        summary = summarize_meeting(
+            started_at=meeting.started_at,
+            goals=goals,
+            scores={m: data.scores[(m, reviewed)] for m in goals if (m, reviewed) in data.scores},
+            issues_solved=[
                 i.id for i in data.issues[team_id] if i.solved_in_meeting_id == meeting.id
-            ),
-            "todos_created": sorted(
+            ],
+            todos_created=[
                 t.id for t in data.todos[team_id] if t.created_in_meeting_id == meeting.id
-            ),
-            "attendee_ids": sorted(data.attendees[meeting.id]),
-            "rating": float(rating) if rating is not None else None,
+            ],
+            attendee_ids=data.attendees[meeting.id],
+            ratings=data.ratings[meeting.id],
+        )
+        meetings[meeting.id] = {
+            "scorecard_week": summary.scorecard_week.isoformat(),
+            "measurable_status": summary.measurable_status,
+            "issues_solved": summary.issues_solved,
+            "todos_created": summary.todos_created,
+            "attendee_ids": summary.attendee_ids,
+            "rating": float(summary.rating) if summary.rating is not None else None,
         }
 
     return {
