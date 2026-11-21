@@ -29,7 +29,7 @@ select = ["E", "F", "I", "UP", "B", "SIM", "DTZ"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
-addopts = "-ra"
+addopts = "-ra --import-mode=importlib"
 
 [dependency-groups]
 dev = [

@@ -21,20 +21,62 @@ Fahim Muntasir's take-home assessment for Altri. Leadership teams track weekly M
 ## Repo layout
 
 ```
-frontend/          Next.js app
-backend/           FastAPI app, models, migrations, seed script
-  app/rules/       Pure business-rule functions (no DB, no I/O)
-  app/api/         Routers
-  app/realtime/    Meeting WebSocket + state
+frontend/          Next.js app (structure below)
+backend/           FastAPI app (structure below), migrations, tests, start.sh
 docs/
   assessment-brief.docx
   project_rules.md     Starter notes: seed conventions + rules report format (given, don't edit)
   decisions.md         One-page decision record (brief 2.8)
-  features/<name>/ One folder per feature (see Workflow)
+  features/<name>/     One folder per feature (see Workflow)
 DESIGN.md          Frontend design system
 seed/seed.json
 rules_report.json  Committed output of the rules report command
 ```
+
+## Code organization
+
+Split code by layer, then by domain inside each layer: one file per domain (`issues.py`, `todos.py`, …), never one file holding everything. When a file grows past one clear job, split it. New code goes in the folder for its layer; if no folder fits, add one and list it here.
+
+### Backend (`backend/`)
+
+```
+app/
+  main.py            App assembly only: lifespan, middleware, error handlers, include routers
+  core/              App-wide plumbing: config.py, db.py (engine/session), clock.py, security.py (tokens)
+  models/            SQLAlchemy tables, one file per domain; base.py holds Base + constraint helpers
+  schemas/           Pydantic request/response models, one file per domain; common.py for shared types
+  routers/           HTTP routes, one file per domain. Thin: parse input, call a service, return a schema
+  dependencies/      FastAPI dependencies: db.py (Session), auth.py (CurrentUser), access.py (TeamRead/TeamWrite)
+  services/          Data access + use cases, one file per domain. Every function takes a TeamAccess
+  rules/             Pure business rules (brief 2.6): no DB, no I/O, no clock
+  realtime/          Meeting WebSocket + state
+  utils/             Small shared helpers: errors.py (ApiError, handlers), params.py, formatting.py
+  cli/               Commands run with `python -m app.cli.<name>`: seed.py, rules_report.py
+migrations/          Alembic (versions/ = one file per migration)
+tests/               Mirrors app/: rules/, api/, db/, cli/, core/; conftest.py sets up the test DB
+```
+
+- Dependency direction: `routers → dependencies/services → rules/models/schemas → core/utils`. Rules import nothing from the app except other rules. Routers never query the DB directly.
+- Business logic goes in `rules/` (pure) or `services/`, never in routers or schemas.
+
+### Frontend (`frontend/`)
+
+```
+app/                 Routes only (App Router): page.tsx, layout.tsx, loading/error. Thin, compose components
+components/
+  ui/                shadcn/ui primitives (generated; don't hand-edit beyond theming)
+  <domain>/          Feature components, one folder per domain: scorecard/, issues/, todos/, rocks/, meeting/, layout/
+hooks/               TanStack Query hooks, one file per domain (use-issues.ts, use-scorecard.ts, …)
+lib/
+  api/               Typed API client: client.ts (fetch wrapper, auth, error shape), one file per domain
+  schemas/           zod schemas for forms, one file per domain, mirroring backend validation
+  utils/             Small shared helpers (cn.ts, format.ts)
+types/               Shared TS types not generated from the API
+e2e/                 Playwright tests
+```
+
+- Components never call `fetch`: component → hook (`hooks/`) → API client (`lib/api/`).
+- Pages in `app/` hold no business logic and no data fetching beyond calling hooks.
 
 ## Commands
 
@@ -42,8 +84,8 @@ Keep this section current when commands change.
 
 ```bash
 docker compose up --build                     # full stack + seed
-docker compose exec backend python -m app.seed  # reseed (safe to rerun)
-docker compose exec backend python -m app.rules_report > rules_report.json
+docker compose exec backend python -m app.cli.seed  # reseed (safe to rerun)
+docker compose exec backend python -m app.cli.rules_report > rules_report.json
 docker compose exec backend pytest            # rule + API tests
 cd frontend && npx playwright test            # e2e
 ```
@@ -57,11 +99,11 @@ SEED_RESET=1 ./backend/start.sh               # same, but wipe and reseed first
 cd backend
 uv sync                                       # install deps into backend/.venv
 uv run alembic upgrade head                   # apply migrations
-uv run python -m app.seed                     # add missing seed rows (safe to rerun)
-uv run python -m app.seed --reset             # wipe our tables and reseed (graded state)
-uv run python -m app.rules_report > ../rules_report.json  # regenerate after --reset
+uv run python -m app.cli.seed                 # add missing seed rows (safe to rerun)
+uv run python -m app.cli.seed --reset         # wipe our tables and reseed (graded state)
+uv run python -m app.cli.rules_report > ../rules_report.json  # regenerate after --reset
 uv run uvicorn app.main:app --reload          # serve only
-uv run pytest                                 # tests (need a migrated DB; they roll back)
+uv run pytest                                 # tests; creates + migrates <db>_test, never touches dev data
 uv run ruff format . && uv run ruff check .   # format + lint
 uv run alembic revision --autogenerate -m "…" # new migration; review it before applying
 ```
@@ -108,7 +150,7 @@ These are checked against an answer key. Get them right before anything else.
 
 ## Rules report
 
-`python -m app.rules_report` prints JSON for the current `APP_NOW`, in the exact shape given in `docs/project_rules.md`. It is graded against an answer key on a freshly seeded DB, and also at other `APP_NOW` values, so compute every value from data. Never hardcode dates, weeks or ids.
+`python -m app.cli.rules_report` prints JSON for the current `APP_NOW`, in the exact shape given in `docs/project_rules.md`. It is graded against an answer key on a freshly seeded DB, and also at other `APP_NOW` values, so compute every value from data. Never hardcode dates, weeks or ids.
 
 - Built only from the pure functions in `app/rules/`. No logic of its own beyond shaping output.
 - Include every team, and every Measurable with all 13 weeks ending with the current week (Aug 17 to Nov 9 at the default `APP_NOW`).
@@ -121,7 +163,7 @@ These are checked against an answer key. Get them right before anything else.
 
 - **Authorization:**
   - Every endpoint enforces roles and team membership on the server, through a shared dependency, never ad hoc per route.
-  - That dependency returns a `TeamAccess` (user, team, role); a write variant also refuses Observers. Every data-access function takes a `TeamAccess` and filters by its `team_id`. Never query team data without one.
+  - That dependency (`dependencies/access.py`) returns a `TeamAccess` (user, team); `TeamWrite` also refuses Observers. Every service function takes a `TeamAccess` and filters by its `team_id`. Never query team data without one.
   - No Postgres RLS for now (reason in `docs/decisions.md` §2).
   - Team access is checked on every request, including by guessed ID.
   - Observers can never write.
@@ -160,8 +202,8 @@ These are checked against an answer key. Get them right before anything else.
 ## Code style
 
 - Comment the why, not the what. No comments that restate the code.
-- **Python:** type hints everywhere, ruff for lint and format. Maintain utils, routers and necessary folders
-- **TS:** strict mode, no `any`, ESLint + Prettier.
+- **Python:** type hints everywhere, ruff for lint and format. Follow the folder structure in Code organization.
+- **TS:** strict mode, no `any`, ESLint + Prettier. Follow the folder structure in Code organization.
 - Small, focused modules. No dead code or commented-out blocks.
 - Don't add dependencies without a reason noted in the feature plan.
 

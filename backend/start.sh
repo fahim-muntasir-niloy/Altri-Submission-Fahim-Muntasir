@@ -10,5 +10,5 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 uv run alembic upgrade head
-uv run python -m app.seed ${SEED_RESET:+--reset}
+uv run python -m app.cli.seed ${SEED_RESET:+--reset}
 exec uv run uvicorn app.main:app --host "${HOST:-127.0.0.1}" --port "${PORT:-8000}" "$@"

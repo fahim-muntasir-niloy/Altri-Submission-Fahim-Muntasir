@@ -7,10 +7,10 @@ from typing import Any
 
 from sqlalchemy import Connection
 
-from app.rules_report import build_report
+from app.cli.rules_report import build_report
 
 SEED_NOW = datetime(2026, 11, 11, 15, tzinfo=UTC)
-COMMITTED_REPORT = Path(__file__).resolve().parents[2] / "rules_report.json"
+COMMITTED_REPORT = Path(__file__).resolve().parents[3] / "rules_report.json"
 
 
 def lead(report: dict[str, Any]) -> dict[str, Any]:
@@ -18,7 +18,7 @@ def lead(report: dict[str, Any]) -> dict[str, Any]:
 
 
 def test_matches_committed_rules_report(seeded: Connection) -> None:
-    # Regenerate with `python -m app.rules_report > rules_report.json` when a rule changes.
+    # Regenerate with `python -m app.cli.rules_report > rules_report.json` when a rule changes.
     assert build_report(seeded, SEED_NOW) == json.loads(COMMITTED_REPORT.read_text())
 
 

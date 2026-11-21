@@ -1,7 +1,7 @@
 """Load seed/seed.json into the database.
 
-python -m app.seed            insert missing seed rows, keep everything else (safe to rerun)
-python -m app.seed --reset    empty our tables first: the fresh state the rules report uses
+python -m app.cli.seed            insert missing seed rows, keep everything else (safe to rerun)
+python -m app.cli.seed --reset    empty our tables first: the fresh state the rules report uses
 """
 
 import argparse
@@ -16,10 +16,10 @@ from sqlalchemy import Connection, Table, create_engine, text
 from sqlalchemy.dialects.postgresql import insert
 
 from app import models
-from app.config import get_settings
-from app.db import Base
+from app.core.config import get_settings
+from app.models import Base
 
-DEFAULT_SEED_FILE = Path(__file__).resolve().parents[2] / "seed" / "seed.json"
+DEFAULT_SEED_FILE = Path(__file__).resolve().parents[3] / "seed" / "seed.json"
 
 
 class _Strict(BaseModel):

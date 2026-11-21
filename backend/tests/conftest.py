@@ -3,8 +3,8 @@ from collections.abc import Iterator
 import pytest
 from sqlalchemy import Connection, Engine, create_engine
 
-from app import seed
-from app.config import get_settings
+from app.cli import seed
+from app.core.config import get_settings
 
 
 @pytest.fixture(scope="session")

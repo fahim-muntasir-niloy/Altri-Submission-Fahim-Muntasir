@@ -5,7 +5,7 @@ from pydantic import AwareDatetime, PostgresDsn, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # Local runs read the repo-root .env.dev; in Docker the variables come from compose.
-_ROOT_ENV = Path(__file__).resolve().parents[2] / ".env.dev"
+_ROOT_ENV = Path(__file__).resolve().parents[3] / ".env.dev"
 
 
 class Settings(BaseSettings):

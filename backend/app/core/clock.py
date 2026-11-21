@@ -2,7 +2,7 @@
 
 from datetime import UTC, date, datetime
 
-from app.config import get_settings
+from app.core.config import get_settings
 from app.rules.weeks import local_date
 
 

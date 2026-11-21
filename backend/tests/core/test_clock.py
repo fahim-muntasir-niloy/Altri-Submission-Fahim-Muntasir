@@ -4,8 +4,8 @@ from datetime import UTC, date, datetime
 import pytest
 from pydantic import ValidationError
 
-from app import clock
-from app.config import get_settings
+from app.core import clock
+from app.core.config import get_settings
 
 
 @pytest.fixture(autouse=True)

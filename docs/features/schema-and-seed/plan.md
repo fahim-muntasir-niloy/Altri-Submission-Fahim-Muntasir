@@ -2,7 +2,7 @@
 
 ## Goal
 
-Postgres schema for every entity in `seed/seed.json`, created by one Alembic migration, plus `python -m app.seed` that loads the seed and is safe to rerun. A `backend/start.sh` that migrates, seeds and serves.
+Postgres schema for every entity in `seed/seed.json`, created by one Alembic migration, plus `python -m app.cli.seed` that loads the seed and is safe to rerun. A `backend/start.sh` that migrates, seeds and serves.
 
 Out of scope: meeting summary snapshots (need the rules; added with the meeting feature), API routes, rules.
 

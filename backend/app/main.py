@@ -1,22 +1,21 @@
-from typing import Annotated, Literal
+"""App assembly only: lifespan, middleware, error handlers, routers. No routes here."""
 
-from fastapi import Depends, FastAPI
-from pydantic import AwareDatetime, BaseModel
-from sqlalchemy import text
-from sqlalchemy.ext.asyncio import AsyncSession
+from collections.abc import AsyncGenerator
+from contextlib import asynccontextmanager
 
-from app import clock
-from app.db import get_session
+from fastapi import FastAPI
 
-app = FastAPI(title="ALTRI Submission FAHIM MUNTASIR", version="0.1.0")
+from app.core.db import create_engine, create_sessionmaker
+from app.routers import health
 
 
-class Health(BaseModel):
-    status: Literal["ok"]
-    now: AwareDatetime
+@asynccontextmanager
+async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
+    engine = create_engine()
+    app.state.sessionmaker = create_sessionmaker(engine)
+    yield
+    await engine.dispose()
 
 
-@app.get("/health", summary="Liveness and database check", response_model=Health)
-async def health(session: Annotated[AsyncSession, Depends(get_session)]) -> Health:
-    await session.execute(text("SELECT 1"))
-    return Health(status="ok", now=clock.now())
+app = FastAPI(title="ALTRI Submission FAHIM MUNTASIR", version="0.1.0", lifespan=lifespan)
+app.include_router(health.router)

@@ -2,7 +2,7 @@ import pytest
 from sqlalchemy import Connection, text
 from sqlalchemy.exc import IntegrityError
 
-from app import seed
+from app.cli import seed
 
 
 def _count(conn: Connection, table: str) -> int:

@@ -2,7 +2,7 @@
 
 ## Goal
 
-Every rule in brief 2.6 as a pure function in `backend/app/rules/` (no DB, no I/O, no clock), with boundary tests, and `python -m app.rules_report` printing the JSON in `docs/project_rules.md`. The API will call the same functions later.
+Every rule in brief 2.6 as a pure function in `backend/app/rules/` (no DB, no I/O, no clock), with boundary tests, and `python -m app.cli.rules_report` printing the JSON in `docs/project_rules.md`. The API will call the same functions later.
 
 Out of scope: API routes, the meeting summary snapshot table (the report computes summaries for the two seeded meetings from data).
 
@@ -20,14 +20,14 @@ Out of scope: API routes, the meeting summary snapshot table (the report compute
 - **Issue order:** priority 5 → 1, then no priority; within a priority oldest `created_at` first; `id` as a final tiebreak so the order is always deterministic.
 - **Meeting rating:** mean of submitted ratings to one decimal; none → `null`.
 - **Meeting `scorecard_week`:** the last closed week relative to the meeting's `started_at`. Its Measurable statuses are computed as of that meeting (so a missing score in that week is off track).
-- **Report data access:** `app/rules_report.py` reads with one sync connection and maps rows into the rule types. JSON keys sorted for stable diffs; `issue_order` keeps rule order.
+- **Report data access:** `app/cli/rules_report.py` reads with one sync connection and maps rows into the rule types. JSON keys sorted for stable diffs; `issue_order` keeps rule order.
 
 ## Todos
 
 - [x] `rules/weeks.py`, `rules/rounding.py`
 - [x] `rules/measurables.py`, `rules/todos.py`, `rules/rocks.py`, `rules/issues.py`, `rules/meetings.py`
 - [x] Boundary tests for each rule
-- [x] `app/rules_report.py` + `rules_report.json` committed
+- [x] `app/cli/rules_report.py` + `rules_report.json` committed
 - [x] Report tests: hand-checked values at default `APP_NOW`, snapshot equality, and a run at another `APP_NOW`
 
 ## Open questions and assumptions

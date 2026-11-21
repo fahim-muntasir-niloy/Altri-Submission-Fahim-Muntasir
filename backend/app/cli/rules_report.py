@@ -1,6 +1,6 @@
 """Print the rules report (format in docs/project_rules.md) for APP_NOW.
 
-    python -m app.rules_report > rules_report.json
+    python -m app.cli.rules_report > rules_report.json
 
 Every value comes from the functions in app/rules, the same ones the API uses.
 """
@@ -13,8 +13,9 @@ from typing import Any
 
 from sqlalchemy import Connection, Row, create_engine, select
 
-from app import clock, models
-from app.config import get_settings
+from app import models
+from app.core import clock
+from app.core.config import get_settings
 from app.rules.issues import IssueFacts, unsolved_in_order
 from app.rules.measurables import Goal, measurable_status
 from app.rules.meetings import meeting_rating
