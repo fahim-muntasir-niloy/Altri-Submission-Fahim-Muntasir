@@ -31,7 +31,7 @@ export function SessionHome() {
           ))}
         </ul>
       </div>
-      <Button variant="outline" onClick={signOut} className="h-10 justify-self-start rounded-lg px-4 text-[15px] font-semibold">
+      <Button variant="destructive" onClick={signOut} className="h-10 justify-self-start rounded-lg px-4 text-[15px] font-semibold">
         Sign out
       </Button>
     </div>
