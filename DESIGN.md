@@ -227,7 +227,7 @@ One brand color, and a strict monopoly of status colors.
 - **Navy (#1b2f6b):** the only brand color. Primary button, links, logo, focus rings and section labels. 12.6:1 on white.
 - **Status colors own green, amber and red:** OK (#047a4a on #e6f7ef), Warning (#8a5a00 on #fff3d6), Problem (#c0202d on #fde9ea), Neutral (#5b616e on #eef0f3). They are never used for decoration, headings or charts. A status always has a **symbol and a word** (✓ Active, ! Worth checking, ✕ Problem) - color is never the only signal.
 - **Text:** ink (#0a0b0d) for headings and numbers, body (#5b616e) for copy, mute (#6a707a) for captions and data sources. Every text pair measures at least 4.6:1.
-- **Background:** plain white; surface-soft (#f5f7fa) only as a soft gradient at the top of the page and for tiles.
+- **Background:** plain, no gradients; surface-soft (#f5f7fa) only for tiles.
 - **Footer** is the only dark surface: ink background with white text only, no greys on black.
 - **Charts** have their own three colors (#2a78d6, #eb6834, #1baf7a), distinct from statuses, so a chart line never pretends to be a warning.
 

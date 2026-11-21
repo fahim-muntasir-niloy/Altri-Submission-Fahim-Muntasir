@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Sign in · Team Meetings" };
 
 export default function LoginPage() {
   return (
-    <main className="relative flex flex-1 flex-col items-center justify-center bg-linear-to-b from-secondary to-background to-[320px] px-4 py-12">
+    <main className="relative flex flex-1 flex-col items-center justify-center px-4 py-12">
       <div className="absolute top-4 right-4">
         <ThemeToggle />
       </div>

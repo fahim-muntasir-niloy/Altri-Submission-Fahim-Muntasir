@@ -37,7 +37,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           {signedIn && <UserMenu />}
         </div>
       </header>
-      <div className="flex-1 bg-linear-to-b from-secondary to-background to-[320px]">{signedIn && children}</div>
+      <div className="flex-1">{signedIn && children}</div>
     </>
   );
 }
