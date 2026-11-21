@@ -6,6 +6,7 @@ from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app import models
+from app.realtime.events import publish
 from app.rules.issues import IssueFacts, unsolved_in_order
 from app.schemas.issues import IssueCreateIn, IssueOut, IssueSourceOut, IssueTodoIn
 from app.schemas.todos import TodoOut
@@ -96,6 +97,7 @@ async def create_issue(
         created_at=now,
     )
     session.add(issue)
+    await publish(session, access.team_id, ["issues"])
     await session.commit()
     return await issue_out(session, issue)
 
@@ -105,6 +107,7 @@ async def set_priority(
 ) -> IssueOut:
     issue = await _issue(session, access, issue_id)
     issue.priority = priority
+    await publish(session, access.team_id, ["issues"])
     await session.commit()
     return await issue_out(session, issue)
 
@@ -113,6 +116,7 @@ async def solve(
     session: AsyncSession, access: TeamAccess, issue_id: str, note: str, now: datetime
 ) -> IssueOut:
     issue = await _issue(session, access, issue_id)
+    meeting_id = await active_meeting_id(session, access)
     # Conditional update: of two people solving at once, only the first note is kept.
     solved_id = await session.scalar(
         update(models.Issue)
@@ -120,10 +124,12 @@ async def solve(
         .values(
             solved_at=now,
             resolution_note=note,
-            solved_in_meeting_id=await active_meeting_id(session, access),
+            solved_in_meeting_id=meeting_id,
         )
         .returning(models.Issue.id)
     )
+    if solved_id is not None:
+        await publish(session, access.team_id, ["issues"], meeting_id)
     await session.commit()
     if solved_id is None:
         raise ApiError(409, "already_solved", "This Issue is already solved")
@@ -142,6 +148,7 @@ async def add_todo(
     issue = await _issue(session, access, issue_id)
     if not await is_owner_candidate(session, access, body.owner_id):
         raise invalid("owner_id must be an Admin or Team Member of this team")
+    meeting_id = await active_meeting_id(session, access)
     todo = models.Todo(
         team_id=access.team_id,
         title=body.title,
@@ -149,8 +156,9 @@ async def add_todo(
         due_date=today + TODO_DUE_IN,
         source_issue_id=issue.id,
         created_at=now,
-        created_in_meeting_id=await active_meeting_id(session, access),
+        created_in_meeting_id=meeting_id,
     )
     session.add(todo)
+    await publish(session, access.team_id, ["todos"], meeting_id)
     await session.commit()
     return await todo_out(session, todo, today)

@@ -49,7 +49,7 @@ app/
   dependencies/      FastAPI dependencies: db.py (Session), auth.py (CurrentUser), access.py (TeamRead/TeamWrite)
   services/          Data access + use cases, one file per domain. Every function takes a TeamAccess
   rules/             Pure business rules (brief 2.6): no DB, no I/O, no clock
-  realtime/          Meeting WebSocket + state
+  realtime/          Meeting sync: events.py (pg_notify publish), hub.py (sockets per meeting), listener.py (LISTEN loop)
   utils/             Small shared helpers: errors.py (ApiError, handlers), params.py, formatting.py
   cli/               Commands run with `python -m app.cli.<name>`: seed.py, rules_report.py
 migrations/          Alembic (versions/ = one file per migration)
@@ -178,6 +178,7 @@ These are checked against an answer key. Get them right before anything else.
   - The server owns meeting state and the timer: persist `section` + `section_started_at`, and clients compute elapsed time.
   - Late joins and reconnects get the full current state on connect.
   - Sections never auto-advance.
+  - Every write that changes team or meeting data calls `realtime.events.publish(...)` before commit, so open meeting pages update.
 
 ## Frontend conventions
 

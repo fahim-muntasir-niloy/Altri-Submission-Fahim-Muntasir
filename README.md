@@ -12,3 +12,7 @@
 - **Make it an Issue** only creates an Issue for an off-track cell; on any cell it returns the existing unsolved Issue if there is one (200), and refuses otherwise (409).
 - **Solved Issues can still get To-Dos**, since a team may solve first and add the follow-up after.
 - **Score edits** are limited to the 13 weeks shown on the Scorecard, up to the current week.
+- **Meetings:** the facilitator can move to any section, forwards or back, and end from any section. Choosing the current section again doesn't reset its timer.
+- **Joining** a meeting is explicit (the meeting page joins on load); attendance isn't removed when someone closes the tab.
+- **Ratings** open in Conclude and can be changed until the meeting ends; only attendees who are Admins or Team Members can rate.
+- **Summary Measurable statuses** are for the last closed week at the meeting's start, recorded when the meeting ends.

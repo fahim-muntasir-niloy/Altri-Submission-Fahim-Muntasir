@@ -47,8 +47,8 @@ Out of scope: frontend, facilitator handoff, meeting history page, bonus items.
 - [x] `summarize_meeting` rule + tests; rules report uses it (output unchanged)
 - [x] `meeting_summary` migration + model; seed writes seeded snapshots
 - [x] Meeting REST: schemas, service, router, tests (start/409, join, advance by facilitator only, rating rules, end + snapshot, summary of seeded meetings, auth)
-- [ ] Realtime: events, hub, listener, WS route; services publish events; tests (state on connect, follow on advance, invalidation, auth on socket)
-- [ ] decisions.md §3/§5, README assumptions, CLAUDE.md
+- [x] Realtime: events, hub, listener, WS route; services publish events; tests (state on connect, follow on advance, invalidation, auth on socket)
+- [x] decisions.md §3/§5, README assumptions, CLAUDE.md
 
 ## Open questions and assumptions
 

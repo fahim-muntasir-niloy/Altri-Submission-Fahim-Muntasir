@@ -31,6 +31,11 @@ class Settings(BaseSettings):
     def sqlalchemy_url(self) -> str:
         return str(self.database_url)
 
+    @property
+    def libpq_url(self) -> str:
+        """Plain postgresql:// URL for psycopg used directly (the LISTEN connection)."""
+        return self.sqlalchemy_url.replace("postgresql+psycopg://", "postgresql://", 1)
+
 
 @lru_cache
 def get_settings() -> Settings:

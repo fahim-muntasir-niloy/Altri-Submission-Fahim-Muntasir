@@ -8,6 +8,7 @@ from typing import Annotated
 
 from fastapi import Depends
 from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app import models
 from app.dependencies.auth import CurrentUser
@@ -17,7 +18,8 @@ from app.utils.errors import ApiError
 from app.utils.params import PathId
 
 
-async def team_access(team_id: PathId, user: CurrentUser, session: Session) -> TeamAccess:
+async def resolve_team_access(session: AsyncSession, user: models.User, team_id: str) -> TeamAccess:
+    """The check itself, shared by HTTP routes and the meeting WebSocket."""
     team = await session.get(models.Team, team_id)
     if user.role == "admin":
         if team is None:
@@ -33,6 +35,10 @@ async def team_access(team_id: PathId, user: CurrentUser, session: Session) -> T
     if team is None or membership is None:
         raise ApiError(403, "forbidden", "You don't have access to this team")
     return TeamAccess(user=user, team=team)
+
+
+async def team_access(team_id: PathId, user: CurrentUser, session: Session) -> TeamAccess:
+    return await resolve_team_access(session, user, team_id)
 
 
 async def team_write_access(access: Annotated[TeamAccess, Depends(team_access)]) -> TeamAccess:

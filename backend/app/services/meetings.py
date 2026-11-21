@@ -14,6 +14,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app import models
+from app.realtime.events import publish
 from app.rules.measurables import Goal
 from app.rules.meetings import AGENDA, Section, summarize_meeting
 from app.rules.weeks import last_closed_week, local_date
@@ -161,6 +162,7 @@ async def start(session: AsyncSession, access: TeamAccess, now: datetime) -> Mee
     if meeting_id is None:
         raise ApiError(409, "meeting_active", "A meeting is already running for this team")
     session.add(models.MeetingAttendee(meeting_id=meeting_id, user_id=access.user.id))
+    await publish(session, access.team_id, ["meeting"], meeting_id)
     await session.commit()
     return await get_meeting(session, access, meeting_id, now)
 
@@ -175,6 +177,7 @@ async def join(
         .values(meeting_id=meeting_id, user_id=access.user.id)
         .on_conflict_do_nothing()
     )
+    await publish(session, access.team_id, ["meeting"], meeting_id)
     await session.commit()
     return await get_meeting(session, access, meeting_id, now)
 
@@ -195,6 +198,8 @@ async def set_section(
         .values(section=section, section_started_at=now)
         .returning(models.Meeting.id)
     )
+    if changed is not None:
+        await publish(session, access.team_id, ["meeting"], meeting_id)
     await session.commit()
     if changed is None:
         meeting = await _meeting(session, access, meeting_id)
@@ -227,6 +232,7 @@ async def rate(
         .values(meeting_id=meeting_id, user_id=access.user.id, rating=rating)
         .on_conflict_do_update(index_elements=["meeting_id", "user_id"], set_={"rating": rating})
     )
+    await publish(session, access.team_id, ["meeting"], meeting_id)
     await session.commit()
     return await get_meeting(session, access, meeting_id, now)
 
@@ -251,6 +257,7 @@ async def end(
         raise _ended() if meeting.ended_at is not None else _not_facilitator()
 
     session.add(await _snapshot(session, access, ended, now))
+    await publish(session, access.team_id, ["meeting"], meeting_id)
     await session.commit()
     return await get_meeting(session, access, meeting_id, now)
 

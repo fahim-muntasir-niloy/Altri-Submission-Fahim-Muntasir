@@ -6,6 +6,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app import models
+from app.realtime.events import publish
 from app.rules.measurables import Goal, measurable_status
 from app.rules.weeks import last_closed_week, week_of, weeks_ending
 from app.schemas.issues import IssueOut
@@ -107,6 +108,7 @@ async def set_score(
             index_elements=["measurable_id", "week_start"], set_={"value": value}
         )
     )
+    await publish(session, access.team_id, ["scorecard"])
     await session.commit()
     return _cell(measurable, week, value, now)
 
@@ -121,6 +123,7 @@ async def clear_score(
             models.Score.measurable_id == measurable.id, models.Score.week_start == week
         )
     )
+    await publish(session, access.team_id, ["scorecard"])
     await session.commit()
     return _cell(measurable, week, None, now)
 
@@ -173,6 +176,8 @@ async def make_it_an_issue(
         )
         .returning(models.Issue.id)
     )
+    if created_id is not None:
+        await publish(session, access.team_id, ["issues"])
     await session.commit()
 
     issue = await _unsolved_issue_for(session, measurable.id, week)

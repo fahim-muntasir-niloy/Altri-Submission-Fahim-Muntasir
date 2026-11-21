@@ -32,10 +32,12 @@ Covers brief 2.8. Each entry gives the decision, the alternatives and the tradeo
 
 ## 3. Real-time meetings
 
-- **Transport:** one WebSocket per meeting client. REST does the writes; the server broadcasts the change over the socket after commit. Postgres `LISTEN/NOTIFY` fans out between backend workers.
-- **State ownership:** the `meeting` row holds `section` and `section_started_at`. Clients compute elapsed time from those values and an offset to server time, so there's no server tick and a section never auto-advances. A partial unique index allows one active meeting per team.
-- **Recovery:** on connect, and on every reconnect, the server sends a full snapshot (section, timer start, attendees, ratings, Issues, To-Dos). After that it sends events. Clients refetch through TanStack Query when an event arrives, so a missed event is repaired by the next one or by reconnecting.
-- **Tradeoff:** chose WebSocket over SSE for presence and lower latency. Chose snapshot + refetch over event sourcing because it's simpler and correct after any gap, at the cost of a few extra reads.
+- **Transport:** one WebSocket per open meeting page (`/teams/{t}/meetings/{id}/ws?token=…`; browsers can't set headers on a WebSocket, so the token goes in the query). REST does every write; the socket only pushes. Same team check as REST, closing with 4401/4403/4404.
+- **State ownership:** the `meeting` row holds `section` and `section_started_at`. Every state message carries `server_now`, so clients compute elapsed time corrected for clock skew. No server tick, and a section never auto-advances. Facilitator actions are conditional `UPDATE`s (`WHERE facilitator_id = :me AND ended_at IS NULL`), so double clicks and advance-vs-end races can't corrupt state.
+- **Fan-out:** each write calls `pg_notify` inside its transaction, so an event goes out only if the change commits. One `LISTEN` connection per backend process feeds an in-process hub, which loads the meeting state once and pushes it to that meeting's sockets (`{"type": "meeting"}`), and tells clients which queries to refetch (`{"type": "invalidate", "keys": [...]}`) for Scorecard, Issue and To-Do changes. Works with several backend processes. Measured locally: ~15 ms from REST call to the other browser.
+- **Recovery:** on connect the server sends the full state. If the listener loses its connection it reconnects and resyncs every socket. A client that reconnects gets the full state again, so a missed message is repaired by the next one or by reconnecting.
+- **Ending vs. late writes:** ending takes the meeting row's write lock. Ratings, joins, solved Issues and new To-Dos take a share lock on it, so each either lands before the summary is taken or sees the meeting as ended.
+- **Tradeoff:** chose WebSocket over SSE for future presence and one bidirectional channel, and full state + refetch over event sourcing, because it's simpler and correct after any gap, at the cost of a few extra reads.
 
 ## 4. Make it an Issue without duplicates
 
@@ -46,6 +48,6 @@ Covers brief 2.8. Each entry gives the decision, the alternatives and the tradeo
 
 ## 5. Keeping past meeting summaries unchanged
 
-- When a meeting ends, the same transaction writes an immutable `meeting_summary` row (JSONB): scorecard week, each Measurable's status, Issues solved, To-Dos created, attendees and the rating. The summary API reads only this snapshot and never recomputes.
-- Seeded meetings have no stored summary, so the seed script builds theirs once from the data (Issues solved and To-Dos created inside the meeting window) and stores the snapshot.
-- **Tradeoff:** the snapshot duplicates data and won't show later fixes, such as a corrected score. That is the point: a summary records what the team saw at the time. Editing a summary on purpose would need a new versioned row, which is out of scope.
+- When a meeting ends, the same transaction writes a `meeting_summary` row: the reviewed week, each Measurable's status, Issues solved, To-Dos created, attendees and the rating. Nothing updates it afterwards. The summary API reads only this row and never recomputes, so a later score fix or reopened To-Do can't change what a past meeting says. Names are joined at read time; titles and names can't be edited in this app.
+- One pure function (`rules/meetings.py::summarize_meeting`) builds the summary for the end-of-meeting snapshot, the seed script (snapshots for the 2 seeded meetings) and the rules report, so they can't disagree. A test checks the seeded snapshots against the report.
+- **Tradeoff:** the snapshot duplicates data and won't show later corrections. That is the point: a summary records what the team saw at the time. A DB trigger rejecting `UPDATE` on the table would make this enforced rather than conventional; editing a summary on purpose would need a new versioned row. Both are out of scope.

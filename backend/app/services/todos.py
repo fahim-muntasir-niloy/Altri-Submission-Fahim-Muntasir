@@ -4,6 +4,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app import models
+from app.realtime.events import publish
 from app.rules.todos import TodoFacts, completion_for_week, is_overdue
 from app.schemas.issues import IssueRef
 from app.schemas.todos import CompletionOut, TodoOut
@@ -96,5 +97,7 @@ async def set_done(
     elif todo.done_at is None:
         # Marking an already-done To-Do keeps its original time, which completion depends on.
         todo.done_at = now
+    # A To-Do created in a meeting is part of that meeting's state.
+    await publish(session, access.team_id, ["todos"], todo.created_in_meeting_id)
     await session.commit()
     return await todo_out(session, todo, today)

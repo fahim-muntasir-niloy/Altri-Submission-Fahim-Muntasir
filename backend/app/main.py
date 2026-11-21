@@ -1,14 +1,27 @@
 """App assembly only: lifespan, middleware, error handlers, routers. No routes here."""
 
+import asyncio
 from collections.abc import AsyncGenerator
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, suppress
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import get_settings
 from app.core.db import create_engine, create_sessionmaker
-from app.routers import auth, health, issues, meetings, rocks, scorecard, teams, todos
+from app.realtime.hub import Hub
+from app.realtime.listener import listen
+from app.routers import (
+    auth,
+    health,
+    issues,
+    meeting_socket,
+    meetings,
+    rocks,
+    scorecard,
+    teams,
+    todos,
+)
 from app.utils.errors import install_error_handlers
 
 
@@ -16,7 +29,12 @@ from app.utils.errors import install_error_handlers
 async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
     engine = create_engine()
     app.state.sessionmaker = create_sessionmaker(engine)
+    app.state.hub = Hub(app.state.sessionmaker)
+    listener = asyncio.create_task(listen(app.state.hub))
     yield
+    listener.cancel()
+    with suppress(asyncio.CancelledError):
+        await listener
     await engine.dispose()
 
 
@@ -35,5 +53,5 @@ app.add_middleware(
 )
 install_error_handlers(app)
 
-for router in (health, auth, teams, scorecard, issues, todos, rocks, meetings):
+for router in (health, auth, teams, scorecard, issues, todos, rocks, meetings, meeting_socket):
     app.include_router(router.router)
