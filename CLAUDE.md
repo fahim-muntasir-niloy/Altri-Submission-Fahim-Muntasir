@@ -65,7 +65,8 @@ tests/               Mirrors app/: rules/, api/, db/, cli/, core/; conftest.py s
 app/                 Routes only (App Router): page.tsx, layout.tsx, loading/error. Thin, compose components
 components/
   ui/                shadcn/ui primitives (generated; don't hand-edit beyond theming)
-  <domain>/          Feature components, one folder per domain: auth/, users/, scorecard/, issues/, todos/, rocks/, meeting/, layout/ (shell, providers)
+  <domain>/          Feature components, one folder per domain: auth/, users/, team/, scorecard/, issues/, todos/, rocks/, meeting/, layout/ (shell, header, providers)
+  shared/            Small pieces used by several domains (section card, status badge)
 hooks/               TanStack Query hooks, one file per domain (use-issues.ts, use-scorecard.ts, …)
 lib/
   api/               Typed API client: client.ts (fetch wrapper, error shape), session.ts (stored token), one file per domain
@@ -185,7 +186,8 @@ These are checked against an answer key. Get them right before anything else.
 ## Frontend conventions
 
 - Always follow `DESIGN.md` for any UI change. Don't break existing UI; check affected pages after a change.
-- Use shadcn/ui components before writing custom ones.
+- Use shadcn/ui components before writing custom ones, and libraries before hand-rolled code (`next-themes`, `sonner`, react-hook-form + zod).
+- Icons: `lucide-react` only (shadcn `iconLibrary` is lucide). Give actions, section titles and metadata an icon.
 - **State:** server state goes through one data layer (TanStack Query) with typed API clients. No ad hoc `fetch` in components.
 - **Forms:** react-hook-form + zod, mirroring backend validation.
 - Hiding a button is UX only, never authorization.

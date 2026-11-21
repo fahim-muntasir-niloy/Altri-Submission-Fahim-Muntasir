@@ -56,3 +56,9 @@ export function useSignOut() {
     router.push("/login");
   };
 }
+
+/** Observers can read but never write. Hiding controls is UX only; the API enforces it. */
+export function useCanWrite(): boolean {
+  const me = useMe();
+  return me.data !== undefined && me.data.user.role !== "observer";
+}

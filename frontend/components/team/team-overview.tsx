@@ -1,0 +1,68 @@
+"use client";
+
+import { CalendarDaysIcon, ShieldAlertIcon } from "lucide-react";
+import Link from "next/link";
+import { useParams } from "next/navigation";
+
+import { IssuesCard } from "@/components/issues/issues-card";
+import { RocksCard } from "@/components/rocks/rocks-card";
+import { ScorecardCard } from "@/components/scorecard/scorecard-card";
+import { TodosCard } from "@/components/todos/todos-card";
+import { buttonVariants } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useScorecard } from "@/hooks/use-scorecard";
+import { useMembers, useTeam } from "@/hooks/use-team";
+import { ApiError } from "@/lib/api/client";
+import { formatWeekRange } from "@/lib/utils/format";
+
+function NoAccess({ message }: { message: string }) {
+  return (
+    <div className="mx-auto grid max-w-md justify-items-center gap-3 py-24 text-center">
+      <ShieldAlertIcon className="size-10 text-muted-foreground" aria-hidden="true" />
+      <h1 className="text-xl font-semibold">{message}</h1>
+      <Link href="/" className={buttonVariants({ variant: "outline", className: "h-10 rounded-lg px-4 text-sm" })}>
+        Go to your team
+      </Link>
+    </div>
+  );
+}
+
+/** The Team page: Scorecard, Issues and To-Dos, Rocks. */
+export function TeamOverview() {
+  const { teamId } = useParams<{ teamId: string }>();
+  const team = useTeam(teamId);
+  const scorecard = useScorecard(teamId);
+  // Loaded up front so the "+ To-Do" owner list is ready when a form opens.
+  useMembers(teamId);
+
+  if (team.error) {
+    const denied = team.error instanceof ApiError && (team.error.status === 403 || team.error.status === 404);
+    return <NoAccess message={denied ? "You don't have access to this team" : team.error.message} />;
+  }
+
+  return (
+    <main className="mx-auto grid max-w-[1240px] gap-6 px-4 pt-8 pb-16">
+      <div>
+        {team.data ? (
+          <h1 className="text-[34px] leading-tight font-semibold tracking-[-0.8px]">{team.data.name}</h1>
+        ) : (
+          <Skeleton className="h-10 w-56" />
+        )}
+        {scorecard.data && (
+          <p className="mt-1.5 flex flex-wrap items-center gap-x-2 text-body tabular-nums">
+            <CalendarDaysIcon className="size-4" aria-hidden="true" />
+            This week: {formatWeekRange(scorecard.data.current_week)}
+            <span className="text-muted-foreground">·</span>
+            Last closed week: {formatWeekRange(scorecard.data.last_closed_week)}
+          </p>
+        )}
+      </div>
+      <ScorecardCard teamId={teamId} />
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+        <IssuesCard teamId={teamId} />
+        <TodosCard teamId={teamId} />
+      </div>
+      <RocksCard teamId={teamId} />
+    </main>
+  );
+}

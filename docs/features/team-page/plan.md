@@ -1,0 +1,68 @@
+# Team page
+
+## Goal
+
+`/teams/[teamId]`: one page per team with its Scorecard, Issues, To-Dos and Rocks, as in the approved mockup, inside an app shell (header with team switcher, theme toggle and user menu). `/` sends you to your first team.
+
+Out of scope here: the meeting page and the Start / Join meeting control (next feature), creating To-Dos without an Issue (the API only creates them from an Issue), editing Rocks and Milestones (read-only in the API).
+
+## Approach and decisions
+
+### Routes and shell
+
+- `app/page.tsx` → redirects to `/login` without a session, else to the first team from `/me`.
+- `app/teams/[teamId]/layout.tsx` → `AppShell`: guards the session, renders the 72px header (brand, team switcher, theme toggle, user menu with "Switch user" and a red "Sign out").
+- `app/teams/[teamId]/page.tsx` → `TeamOverview`. A team you can't open (403/404) shows a plain "You don't have access to this team" message with a link back.
+- The page reads `teamId` with `useParams` inside `Suspense` (Cache Components requires dynamic params under a boundary).
+
+### Data
+
+- One hook file per domain (`use-team`, `use-scorecard`, `use-issues`, `use-todos`, `use-rocks`) over one API file per domain.
+- Query keys start with `["teams", teamId, …]`. Every mutation invalidates the team's prefix on success. One call keeps statuses, Issue order, overdue flags and the completion rate correct without tracking which write touches which list (each write can affect several: solving an Issue changes both lists, a To-Do from an Issue changes To-Dos and completion).
+- No live sync on the Team page: the WebSocket is per meeting (CLAUDE.md), so the page refetches on window focus and after your own writes. The meeting page is where real-time matters.
+- All numbers, statuses, overdue/past-due flags and percentages come from the API. The frontend only formats dates (Chicago for timestamps; plain dates as written) and never rounds.
+
+### UI
+
+- **Scorecard:** table, sticky Measurable column, 13 week columns, last closed week shaded, "This week" marked. Each cell shows the value with ✓ / ✕ / ○. Off-track cells get the error tint. Clicking a cell opens a popover: score input (react-hook-form + zod), Save, Clear, the status, and on off-track cells "Make it an Issue" (shows the created or already-open Issue). The table scrolls horizontally on small screens.
+- **Issues:** tabs Unsolved / Solved. Add form (title + optional priority). Rows: priority select (5 high … 1 low, or none), title, owner, opened date, source chip (Measurable · week). Actions: "Solve" (inline form, note required) and "+ To-Do" (inline form, title + owner from members who can own, due in 7 days from the API).
+- **To-Dos:** completion for the last closed week (rate, "done of due", ✓ Meets 90% / ✕ Below 90%, or "Nothing was due"). Open To-Dos with a checkbox, owner, due date, "! Overdue", source Issue chip. Done To-Dos in a collapsed list, newest first.
+- **Rocks:** current quarter. Each Rock: title, owner, status pill, progress bar and %, expandable Milestones (✓ / ○, due date, "! Past due").
+- **Observers:** no edit controls (inputs hidden or disabled). This is UX only; the server refuses their writes.
+- **Libraries, not hand-rolled:** shadcn `Card`, `Table`, `Badge` (status pills), `Progress`, `Tabs`, `Collapsible`, `Popover`, `Select`, `DropdownMenu`, `Checkbox`, `Field` (labels + errors), `Skeleton`; `lucide-react` icons throughout; `sonner` toasts.
+- **Errors:** form validation errors show under the field (zod, mirroring the API's limits); API errors from writes show as a toast with the API's message.
+- **Density:** the app uses 14px body text in lists and tables, 15px titles, 13px meta, which fits 13 weeks on a 1240px page; shadcn primitives are sized with classes, `components/ui/` isn't edited.
+
+### Dependencies
+
+- `react-hook-form`, `zod`, `@hookform/resolvers`: the forms stack CLAUDE.md asks for.
+- shadcn `dropdown-menu`, `popover`, `input`, `textarea`, `tabs`, `checkbox`, `skeleton`, `collapsible`.
+
+## Todos
+
+- [x] Plan
+- [x] API clients + hooks: teams, scorecard, issues, todos, rocks
+- [x] Shared bits: status pill, section card, formatting (weeks, dates, goals)
+- [x] `/` redirect, app shell + header (team switcher, theme toggle, user menu)
+- [x] Scorecard grid + cell popover (edit, clear, Make it an Issue)
+- [x] Issues: list, add, priority, solve, + To-Do
+- [x] To-Dos: completion, list, done toggle
+- [x] Rocks with Milestones
+- [x] Observer read-only; no-access message
+- [x] Check in a browser: Dana (popover, Make it an Issue on a cell that already has one, Solve validation, Rocks + Milestones), Ellis as Observer (no controls, no access to Sales), light and dark, narrow window with no page scroll, no console errors
+- [x] CLAUDE.md folders
+
+## Components
+
+- `components/layout/`: `app-shell`, `brand`, `team-switcher`, `user-menu`, `theme-toggle`, `providers`
+- `components/team/team-overview`: the page; `components/shared/`: `section-card`, `status-badge`
+- `components/scorecard/`: `scorecard-card`, `score-cell` (popover), `score-form`, `measurable-status`
+- `components/issues/`: `issues-card`, `issue-form`, `issue-row`, `solved-issue-row`, `issue-meta`, `priority-select`, `solve-issue-form`, `issue-todo-form`
+- `components/todos/`: `todos-card`, `completion-summary`, `todo-row`
+- `components/rocks/`: `rocks-card`, `rock-row`, `rock-status`, `milestone-list`
+
+## Open questions and assumptions
+
+- **First team:** `/` opens the first team `/me` returns (Leadership for most seeded users).
+- **Done To-Dos** are all listed (collapsed); the seed has few enough.
+- **Priority select** shows "5 · Highest … 1 · Lowest" so the scale's direction is clear.
