@@ -1,7 +1,7 @@
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import AwareDatetime, PostgresDsn, field_validator
+from pydantic import AwareDatetime, PostgresDsn, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # Local runs read the repo-root .env.dev; in Docker the variables come from compose.
@@ -14,6 +14,10 @@ class Settings(BaseSettings):
     database_url: PostgresDsn
     # AwareDatetime rejects a naive APP_NOW instead of guessing its zone.
     app_now: AwareDatetime = "2026-11-11T15:00:00Z"  # type: ignore[assignment]
+    # Signs sign-in tokens. No default, so a deployment can't run with a guessable key.
+    secret_key: SecretStr
+    # Browser origins allowed to call the API (the Next.js app).
+    cors_origins: list[str] = ["http://localhost:3000"]
 
     @field_validator("database_url", mode="before")
     @classmethod

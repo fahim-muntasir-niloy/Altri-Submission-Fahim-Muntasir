@@ -14,16 +14,18 @@ class MilestoneFacts:
     done: bool
 
 
+def is_past_due(milestone: MilestoneFacts, today: date) -> bool:
+    """Unfinished and due before today. A Milestone due today is not past due."""
+    return not milestone.done and milestone.due_date < today
+
+
 def rock_status(
     recorded: RockStatus, milestones: Sequence[MilestoneFacts], today: date
 ) -> RockStatus:
-    """Complete wins; otherwise off track if recorded so or a Milestone is past due.
-
-    A Milestone due today is not past due.
-    """
+    """Complete wins; otherwise off track if recorded so or a Milestone is past due."""
     if recorded == "complete":
         return "complete"
-    if recorded == "off_track" or any(m.due_date < today and not m.done for m in milestones):
+    if recorded == "off_track" or any(is_past_due(m, today) for m in milestones):
         return "off_track"
     return "on_track"
 
