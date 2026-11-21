@@ -43,7 +43,7 @@ export function TodoRow({ teamId, todo }: { teamId: string; todo: Todo }) {
         </div>
       </div>
       <div className="grid justify-items-end gap-1 text-[13px] text-body">
-        <span className="flex items-center gap-1 font-mono whitespace-nowrap tabular-nums">
+        <span className="flex items-center gap-1 whitespace-nowrap tabular-nums">
           <CalendarIcon className="size-3.5" aria-hidden="true" />
           Due {formatDay(todo.due_date)}
         </span>

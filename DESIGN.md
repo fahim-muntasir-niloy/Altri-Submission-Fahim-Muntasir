@@ -66,13 +66,13 @@ typography:
     fontWeight: 500
     lineHeight: 1.4
   number:
-    fontFamily: Google Sans Code
+    fontFamily: Sen
     fontSize: 16px
     fontWeight: 600
     lineHeight: 1.3
     fontFeature: tnum
   stat:
-    fontFamily: Google Sans Code
+    fontFamily: Sen
     fontSize: 26px
     fontWeight: 600
     lineHeight: 1.1
@@ -218,7 +218,7 @@ components:
 
 A design system for tax and finance tools that people use to make a decision, not to be entertained: checking a company before paying an invoice, looking up VAT status, reading a financial statement, running a quick calculation. The page should feel like a **precise instrument, not an advertisement**: a quiet white canvas, the tool at the very top, numbers and statuses as the main characters.
 
-It is the design system of NIP Lab (niplab.eu), a free company lookup service built on public registries. Gabarito, Sen and Google Sans Code all cover Latin Extended, so Polish and other Central European diacritics (ą, ę, ł, ż, ř, ů) render correctly in every weight.
+It is the design system of NIP Lab (niplab.eu), a free company lookup service built on public registries. Gabarito and Sen both cover Latin Extended, so Polish and other Central European diacritics (ą, ę, ł, ż, ř, ů) render correctly in every weight.
 
 ## Colors
 
@@ -233,7 +233,7 @@ One brand color, and a strict monopoly of status colors.
 
 ## Typography
 
-Three typefaces, each with one job: **Gabarito** for headings and titles, **Sen** for body text and labels, **Google Sans Code** (monospace axis on) for numbers that line up in columns: scores, goals, percentages, due dates, timers. Headlines are short, weight 600, tight tracking, never all caps. Hero H1 is 44px (38 on tablet, 30 on phones); inner tool pages use a smaller 34px H1 so long titles stay on one or two lines.
+Two typefaces: **Gabarito** for headings and titles, **Sen** for everything else, numbers included. Sen's digits are all the same width, so scores, goals, percentages, due dates and timers line up in columns. Headlines are short, weight 600, tight tracking, never all caps. Hero H1 is 44px (38 on tablet, 30 on phones); inner tool pages use a smaller 34px H1 so long titles stay on one or two lines.
 
 **Every number uses tabular figures** (`font-variant-numeric: tabular-nums`): amounts, tax IDs, bank account numbers and years line up in columns. Company names coming from official registries keep their original casing - that is data, not style.
 

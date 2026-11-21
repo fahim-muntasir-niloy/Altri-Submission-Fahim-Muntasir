@@ -38,13 +38,13 @@ export function ScorecardCard({ teamId }: { teamId: string }) {
                     <TableHead
                       key={week}
                       className={cn(
-                        "h-auto px-1.5 py-2 text-right align-bottom font-mono text-[13px] tabular-nums",
+                        "h-auto px-1.5 py-2 text-right align-bottom text-[13px] tabular-nums",
                         closed && "bg-muted",
                         (closed || current) && "font-semibold text-primary",
                       )}
                     >
-                      {closed && <span className="block font-sans text-[11px]">Last closed</span>}
-                      {current && <span className="block font-sans text-[11px]">This week</span>}
+                      {closed && <span className="block text-[11px]">Last closed</span>}
+                      {current && <span className="block text-[11px]">This week</span>}
                       {formatDay(week)}
                     </TableHead>
                   );
@@ -63,7 +63,7 @@ export function ScorecardCard({ teamId }: { teamId: string }) {
                         {unit && ` · ${unit}`}
                       </span>
                     </TableCell>
-                    <TableCell className="border-r border-border-soft font-mono text-body tabular-nums">
+                    <TableCell className="border-r border-border-soft text-body tabular-nums">
                       {formatGoal(measurable.goal)}
                     </TableCell>
                     {measurable.cells.map((cell) => (

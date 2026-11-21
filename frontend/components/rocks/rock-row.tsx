@@ -33,7 +33,7 @@ export function RockRow({ rock }: { rock: Rock }) {
           <RockStatusBadge status={rock.status} />
         </span>
         <Progress value={rock.progress_percent} aria-label={`${rock.title} progress`} className="flex-nowrap items-center">
-          <span className="order-last w-12 text-right font-mono text-sm font-semibold tabular-nums">
+          <span className="order-last w-12 text-right text-sm font-semibold tabular-nums">
             {rock.progress_percent}%
           </span>
         </Progress>

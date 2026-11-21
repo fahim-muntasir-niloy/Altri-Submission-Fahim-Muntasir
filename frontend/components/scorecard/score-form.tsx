@@ -42,7 +42,7 @@ export function ScoreForm({ teamId, measurable, cell, onDone }: ScoreFormProps) 
             inputMode="decimal"
             autoComplete="off"
             autoFocus
-            className="h-10 flex-1 rounded-lg font-mono text-[15px] tabular-nums"
+            className="h-10 flex-1 rounded-lg text-[15px] tabular-nums"
             aria-invalid={form.formState.errors.value ? true : undefined}
             {...form.register("value")}
           />

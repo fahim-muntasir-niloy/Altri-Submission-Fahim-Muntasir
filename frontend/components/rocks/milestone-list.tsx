@@ -24,7 +24,7 @@ export function MilestoneList({ milestones }: { milestones: Milestone[] }) {
                 Past due
               </StatusBadge>
             )}
-            <span className="flex items-center gap-1 font-mono text-[13px] whitespace-nowrap text-muted-foreground tabular-nums">
+            <span className="flex items-center gap-1 text-[13px] whitespace-nowrap text-muted-foreground tabular-nums">
               <CalendarIcon className="size-3.5" aria-hidden="true" />
               {formatDay(milestone.due_date)}
             </span>
