@@ -6,6 +6,7 @@ from contextlib import asynccontextmanager, suppress
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import HTMLResponse
 from scalar_fastapi import get_scalar_api_reference
 
 from app.core.config import get_settings
@@ -59,5 +60,5 @@ for router in (health, auth, teams, scorecard, issues, todos, rocks, meetings, m
 
 
 @app.get("/docs", include_in_schema=False)
-async def scalar_html():
+async def scalar_html() -> HTMLResponse:
     return get_scalar_api_reference(openapi_url=app.openapi_url, title=app.title)
