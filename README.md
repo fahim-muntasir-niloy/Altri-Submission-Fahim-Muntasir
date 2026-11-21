@@ -1,8 +1,37 @@
 # Altri take-home: team meetings tracker
 
+## Setup
+
+Needs Docker only.
+
+```bash
+docker compose up --build
+```
+
+- App: http://localhost:3000 · API: http://localhost:8000 · API docs: http://localhost:8000/docs
+- Postgres runs inside Compose (not published on the host). Migrations and seed data load on start; restarts keep data. `SEED_RESET=1 docker compose up` starts from fresh seed data.
+- "Now" is `APP_NOW` (default `2026-11-11T15:00:00Z`): `APP_NOW=2026-11-18T15:00:00Z docker compose up`.
+
+### Rules report
+
+```bash
+docker compose exec backend python -m app.cli.rules_report > rules_report.json
+docker compose exec -e APP_NOW=2026-11-18T15:00:00Z backend python -m app.cli.rules_report
+```
+
+It always reports on a freshly seeded database: it reseeds inside a transaction and rolls back, so app data is untouched. `--current-data` reports on the data as it is.
+
+### Tests
+
+```bash
+docker compose exec backend pytest
+```
+
+Tests use their own database (`altri_test`), created and migrated automatically, with the fixed `APP_NOW`.
+
 ## Assumptions
 
-- **Seed is "safe to rerun"** means a rerun never fails or duplicates rows and keeps data users changed. `python -m app.cli.seed --reset` wipes and reloads for the fresh state the rules report is graded on.
+- **Seed is "safe to rerun"** means a rerun never fails or duplicates rows and keeps data users changed. `python -m app.cli.seed --reset` wipes and reloads. The rules report doesn't need it: it always computes on a fresh seed.
 - **Seeded meetings' links:** the seed doesn't say which meeting solved an Issue or created a To-Do, so the seed script infers it from the team's meeting running at that time (`i6`, `t30` → `mt2`; `i7`, `t20` → `mt1`).
 - **Rules report Rocks** are the current quarter's (quarter of today in company time), matching the Team page.
 - **Timestamps after `APP_NOW`** are used as recorded: running the report at a date earlier than the seed's now still counts later `done_at` / `solved_at` values. Other dates are assumed to be later than the seed's now.

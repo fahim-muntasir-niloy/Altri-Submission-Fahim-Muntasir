@@ -83,10 +83,12 @@ e2e/                 Playwright tests
 Keep this section current when commands change.
 
 ```bash
-docker compose up --build                     # full stack + seed
-docker compose exec backend python -m app.cli.seed  # reseed (safe to rerun)
-docker compose exec backend python -m app.cli.rules_report > rules_report.json
-docker compose exec backend pytest            # rule + API tests
+docker compose up --build                     # db + backend (:8000, /docs) + frontend (:3000), seeded
+SEED_RESET=1 docker compose up                # same, wiping data back to the seed
+docker compose exec backend python -m app.cli.seed  # add missing seed rows (safe to rerun)
+docker compose exec backend python -m app.cli.rules_report > rules_report.json  # always on a fresh seed
+docker compose exec -e APP_NOW=2026-11-18T15:00:00Z backend python -m app.cli.rules_report
+docker compose exec backend pytest            # rule + API tests (own altri_test DB)
 cd frontend && npx playwright test            # e2e
 ```
 
@@ -101,7 +103,7 @@ uv sync                                       # install deps into backend/.venv
 uv run alembic upgrade head                   # apply migrations
 uv run python -m app.cli.seed                 # add missing seed rows (safe to rerun)
 uv run python -m app.cli.seed --reset         # wipe our tables and reseed (graded state)
-uv run python -m app.cli.rules_report > ../rules_report.json  # regenerate after --reset
+uv run python -m app.cli.rules_report > ../rules_report.json  # fresh seed in a rolled-back tx
 uv run uvicorn app.main:app --reload          # serve only
 uv run pytest                                 # tests; creates + migrates <db>_test, never touches dev data
 uv run ruff format . && uv run ruff check .   # format + lint

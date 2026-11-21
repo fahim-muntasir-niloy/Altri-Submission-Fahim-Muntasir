@@ -1,0 +1,12 @@
+# Backend build context (repo root). The frontend builds from ./frontend with its own file.
+.git
+.env
+.env.*
+!.env.example
+frontend/
+docs/
+**/.venv
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache
+**/node_modules
