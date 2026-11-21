@@ -9,7 +9,14 @@ import "./globals.css";
 const sen = Sen({ subsets: ["latin"], variable: "--font-sen" });
 const gabarito = Gabarito({ subsets: ["latin"], variable: "--font-gabarito" });
 // Variable font with the MONO axis, so numbers get fixed-width digits (switched on in globals.css).
-const googleSansCode = Google_Sans_Code({ subsets: ["latin"], variable: "--font-google-sans-code", axes: ["MONO"] });
+// next/font has no metrics to build a size-matched fallback for this font, so it falls back plainly.
+const googleSansCode = Google_Sans_Code({
+  subsets: ["latin"],
+  variable: "--font-google-sans-code",
+  axes: ["MONO"],
+  adjustFontFallback: false,
+  fallback: ["ui-monospace", "monospace"],
+});
 
 export const metadata: Metadata = {
   title: "Team Meetings",

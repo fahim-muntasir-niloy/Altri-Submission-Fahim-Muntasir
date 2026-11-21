@@ -15,6 +15,10 @@ export function AppShell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const { teamId } = useParams<{ teamId: string }>();
   const { ready, token } = useSession();
+  // Everything below depends on the token in localStorage, which the server and the
+  // hydration pass can't see. Rendering it only once the browser has read the token
+  // keeps the server HTML and the first client render identical.
+  const signedIn = ready && token !== null;
 
   useEffect(() => {
     if (ready && token === null) router.replace("/login");
@@ -27,13 +31,13 @@ export function AppShell({ children }: { children: ReactNode }) {
           <Link href="/" className="rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring/40">
             <Brand compact />
           </Link>
-          {token && <TeamSwitcher teamId={teamId} />}
+          {signedIn && <TeamSwitcher teamId={teamId} />}
           <div className="flex-1" />
           <ThemeToggle />
-          {token && <UserMenu />}
+          {signedIn && <UserMenu />}
         </div>
       </header>
-      <div className="flex-1 bg-linear-to-b from-secondary to-background to-[320px]">{children}</div>
+      <div className="flex-1 bg-linear-to-b from-secondary to-background to-[320px]">{signedIn && children}</div>
     </>
   );
 }
