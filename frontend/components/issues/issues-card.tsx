@@ -3,6 +3,7 @@
 import { CircleAlertIcon, CircleCheckIcon, CircleDotIcon } from "lucide-react";
 
 import { IssueForm } from "@/components/issues/issue-form";
+import { IssuesByPriority } from "@/components/issues/issues-by-priority";
 import { IssueRow } from "@/components/issues/issue-row";
 import { SolvedIssueRow } from "@/components/issues/solved-issue-row";
 import { SectionCard } from "@/components/shared/section-card";
@@ -35,6 +36,7 @@ export function IssuesCard({ teamId }: { teamId: string }) {
           </TabsTrigger>
         </TabsList>
         <TabsContent value="unsolved" className="grid gap-2 text-sm">
+          {unsolved.data && unsolved.data.length > 0 && <IssuesByPriority issues={unsolved.data} />}
           {canWrite && <IssueForm teamId={teamId} />}
           {unsolved.error && <p className="text-error">{unsolved.error.message}</p>}
           {!unsolved.data && !unsolved.error && <Skeleton className="h-40 w-full rounded-lg" />}

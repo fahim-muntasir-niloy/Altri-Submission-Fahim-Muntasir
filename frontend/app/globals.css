@@ -98,6 +98,13 @@
   --chart-3: #1baf7a;
   --chart-4: #1b2f6b;
   --chart-5: #6a707a;
+  /* Issue priority: one-hue ordinal ramp (dataviz-validated), low -> high. */
+  --priority-1: #86b6ef;
+  --priority-2: #5598e7;
+  --priority-3: #2a78d6;
+  --priority-4: #1c5cab;
+  --priority-5: #0d366b;
+  --priority-none: #b9bec6;
   /* 12px: buttons (md) land at ~10px, inputs (lg) at 12px, cards (xl) at ~16px. */
   --radius: 0.75rem;
   --card-shadow: 0 8px 28px rgba(10, 11, 13, 0.06);
@@ -145,6 +152,13 @@
   --neutral: #b4bac4;
   --neutral-bg: #1e222a;
   --card-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+  /* Flipped so the highest priority is still the most prominent on a dark card. */
+  --priority-1: #184f95;
+  --priority-2: #256abf;
+  --priority-3: #3987e5;
+  --priority-4: #6da7ec;
+  --priority-5: #b7d3f6;
+  --priority-none: #4a505b;
   --sidebar: #12151c;
   --sidebar-foreground: #eef0f3;
   --sidebar-primary: #a9baf0;

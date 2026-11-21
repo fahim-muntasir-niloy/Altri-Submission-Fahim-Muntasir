@@ -26,6 +26,7 @@ Out of scope here: the meeting page and the Start / Join meeting control (next f
 
 - **Scorecard:** table, sticky Measurable column, 13 week columns, last closed week shaded, "This week" marked. Each cell shows the value with ✓ / ✕ / ○. Off-track cells get the error tint. Clicking a cell opens a popover: score input (react-hook-form + zod), Save, Clear, the status, and on off-track cells "Make it an Issue" (shows the created or already-open Issue). The table scrolls horizontally on small screens.
 - **Issues:** tabs Unsolved / Solved. Add form (title + optional priority). Rows: priority select (5 high … 1 low, or none), title, owner, opened date, source chip (Measurable · week). Actions: "Solve" (inline form, note required) and "+ To-Do" (inline form, title + owner from members who can own, due in 7 days from the API).
+- **Issues by priority (donut):** in the Unsolved tab, a shadcn `chart` (Recharts) donut of unsolved Issues by priority, total in the middle, legend with counts beside it (doubles as the table view). Hovering a slice shows the priority, the count and the Issue titles. Priority is ordinal, so the colours are one hue light to dark (the dataviz guide's blue ramp; DESIGN.md's chart-1 is the same blue), flipped in dark mode so priority 5 stays the most prominent; "No priority" is neutral grey. Both ramps pass the dataviz ordinal checks (`validate_palette.js --ordinal`). Colours live as `--priority-*` tokens in `globals.css`.
 - **To-Dos:** completion for the last closed week (rate, "done of due", ✓ Meets 90% / ✕ Below 90%, or "Nothing was due"). Open To-Dos with a checkbox, owner, due date, "! Overdue", source Issue chip. Done To-Dos in a collapsed list, newest first.
 - **Rocks:** current quarter. Each Rock: title, owner, status pill, progress bar and %, expandable Milestones (✓ / ○, due date, "! Past due").
 - **Observers:** no edit controls (inputs hidden or disabled). This is UX only; the server refuses their writes.
@@ -36,6 +37,7 @@ Out of scope here: the meeting page and the Start / Join meeting control (next f
 ### Dependencies
 
 - `react-hook-form`, `zod`, `@hookform/resolvers`: the forms stack CLAUDE.md asks for.
+- `recharts` (through shadcn `chart`): the Issues donut.
 - shadcn `dropdown-menu`, `popover`, `input`, `textarea`, `tabs`, `checkbox`, `skeleton`, `collapsible`.
 
 ## Todos
@@ -52,12 +54,16 @@ Out of scope here: the meeting page and the Start / Join meeting control (next f
 - [x] Check in a browser: Dana (popover, Make it an Issue on a cell that already has one, Solve validation, Rocks + Milestones), Ellis as Observer (no controls, no access to Sales), light and dark, narrow window with no page scroll, no console errors
 - [x] CLAUDE.md folders
 
+## Notes
+
+- `next dev` (with the `@tailwindcss/turbopack` loader in `next.config.ts`) picks up class changes in components but not edits to `globals.css` itself; restart `next dev` after changing tokens.
+
 ## Components
 
 - `components/layout/`: `app-shell`, `brand`, `team-switcher`, `user-menu`, `theme-toggle`, `providers`
 - `components/team/team-overview`: the page; `components/shared/`: `section-card`, `status-badge`
 - `components/scorecard/`: `scorecard-card`, `score-cell` (popover), `score-form`, `measurable-status`
-- `components/issues/`: `issues-card`, `issue-form`, `issue-row`, `solved-issue-row`, `issue-meta`, `priority-select`, `solve-issue-form`, `issue-todo-form`
+- `components/issues/`: `issues-card`, `issues-by-priority`, `issue-form`, `issue-row`, `solved-issue-row`, `issue-meta`, `priority-select`, `solve-issue-form`, `issue-todo-form`
 - `components/todos/`: `todos-card`, `completion-summary`, `todo-row`
 - `components/rocks/`: `rocks-card`, `rock-row`, `rock-status`, `milestone-list`
 
