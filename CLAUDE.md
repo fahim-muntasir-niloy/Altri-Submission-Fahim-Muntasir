@@ -59,6 +59,7 @@ uv sync                                       # install deps into backend/.venv
 uv run alembic upgrade head                   # apply migrations
 uv run python -m app.seed                     # add missing seed rows (safe to rerun)
 uv run python -m app.seed --reset             # wipe our tables and reseed (graded state)
+uv run python -m app.rules_report > ../rules_report.json  # regenerate after --reset
 uv run uvicorn app.main:app --reload          # serve only
 uv run pytest                                 # tests (need a migrated DB; they roll back)
 uv run ruff format . && uv run ruff check .   # format + lint
