@@ -5,9 +5,9 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from sqlalchemy import Connection
+from sqlalchemy import Connection, text
 
-from app.cli.rules_report import build_report
+from app.cli.rules_report import build_report, report_on_fresh_seed
 
 SEED_NOW = datetime(2026, 11, 11, 15, tzinfo=UTC)
 COMMITTED_REPORT = Path(__file__).resolve().parents[3] / "rules_report.json"
@@ -69,3 +69,11 @@ def test_a_later_now_shifts_the_window_and_closes_the_current_week(seeded: Conne
     assert team["measurable_status"]["m1"]["2026-11-16"] == "pending"
     assert team["todo_completion"]["2026-11-16"] is None
     assert team["overdue_todos"] == ["t12", "t30", "t31", "t32"]
+
+
+def test_fresh_seed_report_ignores_and_keeps_current_data(seeded: Connection) -> None:
+    seeded.execute(text("UPDATE issue SET priority = 1 WHERE id = 'i2'"))
+    report = report_on_fresh_seed(seeded, SEED_NOW)
+    assert report == json.loads(COMMITTED_REPORT.read_text())
+    # The change made before the report is still there afterwards.
+    assert seeded.execute(text("SELECT priority FROM issue WHERE id = 'i2'")).scalar_one() == 1

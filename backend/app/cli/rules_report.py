@@ -1,10 +1,12 @@
 """Print the rules report (format in docs/project_rules.md) for APP_NOW.
 
-    python -m app.cli.rules_report > rules_report.json
+    python -m app.cli.rules_report > rules_report.json           # fresh seed (graded)
+    python -m app.cli.rules_report --current-data               # data as it is now
 
 Every value comes from the functions in app/rules, the same ones the API uses.
 """
 
+import argparse
 import json
 from collections import defaultdict
 from collections.abc import Sequence
@@ -14,6 +16,7 @@ from typing import Any
 from sqlalchemy import Connection, Row, create_engine, select
 
 from app import models
+from app.cli import seed
 from app.core import clock
 from app.core.config import get_settings
 from app.rules.issues import IssueFacts, unsolved_in_order
@@ -155,10 +158,33 @@ def build_report(conn: Connection, now: datetime) -> Json:
     }
 
 
+def report_on_fresh_seed(conn: Connection, now: datetime) -> Json:
+    """The brief grades the report on a freshly seeded database. Reseed inside a savepoint,
+    report, and roll back, so this is true even after people have used the app, and their
+    data is left as it was.
+    """
+    savepoint = conn.begin_nested()
+    try:
+        seed.reset(conn)
+        seed.load(conn, seed.read_seed())
+        return build_report(conn, now)
+    finally:
+        savepoint.rollback()
+
+
 def main() -> None:
+    parser = argparse.ArgumentParser(description="Print the rules report as JSON.")
+    parser.add_argument(
+        "--current-data",
+        action="store_true",
+        help="report on the data as it is now, instead of a fresh seed",
+    )
+    args = parser.parse_args()
+
     engine = create_engine(get_settings().sqlalchemy_url)
     with engine.connect() as conn:
-        report = build_report(conn, clock.now())
+        now = clock.now()
+        report = build_report(conn, now) if args.current_data else report_on_fresh_seed(conn, now)
     # sort_keys only reorders object keys; lists such as issue_order keep rule order.
     print(json.dumps(report, indent=2, sort_keys=True))
 
