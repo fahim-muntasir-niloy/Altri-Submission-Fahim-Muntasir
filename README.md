@@ -37,7 +37,7 @@ Tests use their own database (`altri_test`), created and migrated automatically,
 - **Timestamps after `APP_NOW`** are used as recorded: running the report at a date earlier than the seed's now still counts later `done_at` / `solved_at` values. Other dates are assumed to be later than the seed's now.
 - **A score in the current week** gets a real on/off-track status; `pending` is only for a missing score in the current week.
 - **Issue order tiebreak:** equal priority and equal `created_at` fall back to id order, so the list is always deterministic.
-- **Sign-in** is a seeded user switcher (allowed by the brief): pick a user, get a signed bearer token. No passwords.
+- **Sign-in** is a seeded user switcher (allowed by the brief): pick a user, get a signed bearer token. No passwords. The frontend keeps the token in `localStorage`, which is fine for a demo sign-in with nothing secret to steal; a real app would use an httpOnly cookie.
 - **Make it an Issue** only creates an Issue for an off-track cell; on any cell it returns the existing unsolved Issue if there is one (200), and refuses otherwise (409).
 - **Solved Issues can still get To-Dos**, since a team may solve first and add the follow-up after.
 - **Score edits** are limited to the 13 weeks shown on the Scorecard, up to the current week.
