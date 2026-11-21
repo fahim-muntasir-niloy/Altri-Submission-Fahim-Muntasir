@@ -5,7 +5,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app import models
 from app.rules.todos import TodoFacts, completion_for_week, is_overdue
-from app.schemas.todos import CompletionOut, TodoIssueRef, TodoOut
+from app.schemas.issues import IssueRef
+from app.schemas.todos import CompletionOut, TodoOut
 from app.schemas.users import UserRef
 from app.services.access import TeamAccess
 from app.services.users import users_by_id
@@ -24,7 +25,7 @@ def _out(
 ) -> TodoOut:
     source = None
     if todo.source_issue_id is not None:
-        source = TodoIssueRef(id=todo.source_issue_id, title=issue_titles[todo.source_issue_id])
+        source = IssueRef(id=todo.source_issue_id, title=issue_titles[todo.source_issue_id])
     return TodoOut(
         id=todo.id,
         title=todo.title,
@@ -48,14 +49,14 @@ async def todo_out(session: AsyncSession, todo: models.Todo, today: date) -> Tod
     return _out(todo, await users_by_id(session), await _issue_titles(session, todo.team_id), today)
 
 
-async def list_todos(session: AsyncSession, access: TeamAccess, today: date) -> list[TodoOut]:
-    todos = (
-        await session.scalars(
-            select(models.Todo)
-            .where(models.Todo.team_id == access.team_id)
-            .order_by(models.Todo.due_date, models.Todo.id)
-        )
-    ).all()
+async def list_todos(
+    session: AsyncSession, access: TeamAccess, today: date, created_in_meeting: str | None = None
+) -> list[TodoOut]:
+    """The team's To-Dos, or only those created during one meeting."""
+    query = select(models.Todo).where(models.Todo.team_id == access.team_id)
+    if created_in_meeting is not None:
+        query = query.where(models.Todo.created_in_meeting_id == created_in_meeting)
+    todos = (await session.scalars(query.order_by(models.Todo.due_date, models.Todo.id))).all()
     users = await users_by_id(session)
     titles = await _issue_titles(session, access.team_id)
     return [_out(t, users, titles, today) for t in todos]

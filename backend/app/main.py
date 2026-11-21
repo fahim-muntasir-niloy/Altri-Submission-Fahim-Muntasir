@@ -8,7 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import get_settings
 from app.core.db import create_engine, create_sessionmaker
-from app.routers import auth, health, issues, rocks, scorecard, teams, todos
+from app.routers import auth, health, issues, meetings, rocks, scorecard, teams, todos
 from app.utils.errors import install_error_handlers
 
 
@@ -20,7 +20,13 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
     await engine.dispose()
 
 
-app = FastAPI(title="ALTRI Submission FAHIM MUNTASIR", version="0.1.0", lifespan=lifespan)
+app = FastAPI(
+    title="ALTRI SUBMISSION FAHIM MUNTASIR",
+    version="0.1.0",
+    lifespan=lifespan,
+    docs_url=None,
+    redoc_url=None,
+)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=get_settings().cors_origins,
@@ -29,5 +35,5 @@ app.add_middleware(
 )
 install_error_handlers(app)
 
-for router in (health, auth, teams, scorecard, issues, todos, rocks):
+for router in (health, auth, teams, scorecard, issues, todos, rocks, meetings):
     app.include_router(router.router)

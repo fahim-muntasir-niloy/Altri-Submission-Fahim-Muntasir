@@ -3,6 +3,7 @@ from collections.abc import Callable, Iterator
 import pytest
 from fastapi.testclient import TestClient
 
+from app.core.config import get_settings
 from app.main import app
 
 AsUser = Callable[[str], dict[str, str]]
@@ -24,3 +25,19 @@ def as_user(client: TestClient) -> AsUser:
         return {"Authorization": f"Bearer {response.json()['token']}"}
 
     return headers
+
+
+SetNow = Callable[[str], None]
+
+
+@pytest.fixture
+def set_now(monkeypatch: pytest.MonkeyPatch) -> Iterator[SetNow]:
+    """Move APP_NOW during a test (e.g. to see a section timer reset)."""
+
+    def move(iso: str) -> None:
+        monkeypatch.setenv("APP_NOW", iso)
+        get_settings.cache_clear()
+
+    yield move
+    monkeypatch.delenv("APP_NOW", raising=False)
+    get_settings.cache_clear()

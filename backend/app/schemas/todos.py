@@ -3,12 +3,8 @@ from datetime import date, datetime
 from pydantic import Field
 
 from app.schemas.common import RequestModel, ResponseModel
+from app.schemas.issues import IssueRef
 from app.schemas.users import UserRef
-
-
-class TodoIssueRef(ResponseModel):
-    id: str
-    title: str
 
 
 class TodoOut(ResponseModel):
@@ -18,7 +14,7 @@ class TodoOut(ResponseModel):
     due_date: date
     done_at: datetime | None
     overdue: bool
-    source_issue: TodoIssueRef | None
+    source_issue: IssueRef | None
     created_at: datetime
 
 

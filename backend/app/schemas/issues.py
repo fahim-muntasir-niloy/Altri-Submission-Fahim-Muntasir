@@ -6,6 +6,11 @@ from app.schemas.common import Id, Note, Priority, RequestModel, ResponseModel, 
 from app.schemas.users import UserRef
 
 
+class IssueRef(ResponseModel):
+    id: str
+    title: str
+
+
 class IssueSourceOut(ResponseModel):
     measurable_id: str
     measurable_name: str
