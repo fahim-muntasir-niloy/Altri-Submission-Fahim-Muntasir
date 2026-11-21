@@ -15,7 +15,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={cn("h-full antialiased", instrumentSans.variable)}>
+    // next-themes sets the theme class on <html> before hydration, hence suppressHydrationWarning.
+    <html lang="en" className={cn("h-full antialiased", instrumentSans.variable)} suppressHydrationWarning>
       <body className="flex min-h-full flex-col font-sans">
         <Providers>{children}</Providers>
       </body>

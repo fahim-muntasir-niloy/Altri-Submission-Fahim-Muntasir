@@ -60,7 +60,7 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* DESIGN.md tokens. Light only: the design system defines no dark palette. */
+/* DESIGN.md tokens. */
 :root {
   --background: #ffffff;
   --foreground: #0a0b0d;
@@ -108,6 +108,50 @@
   --sidebar-accent-foreground: #1b2f6b;
   --sidebar-border: #dee1e6;
   --sidebar-ring: #1b2f6b;
+}
+
+/* Derived from DESIGN.md (it has no dark palette): same roles, every text pair >= 7:1.
+   Navy fails on dark, so primary turns periwinkle with navy text on top. */
+.dark {
+  --background: #0b0d12;
+  --foreground: #eef0f3;
+  --card: #12151c;
+  --card-foreground: #eef0f3;
+  --popover: #151922;
+  --popover-foreground: #eef0f3;
+  --primary: #a9baf0;
+  --primary-press: #8fa4e6;
+  --primary-foreground: #0e1a40;
+  --secondary: #171b23;
+  --secondary-foreground: #eef0f3;
+  --muted: #171b23;
+  --muted-foreground: #9aa1ac;
+  --body: #b4bac4;
+  --accent: #1c2440;
+  --accent-foreground: #c3cff5;
+  --destructive: #ff8a93;
+  --border: #262b35;
+  --border-soft: #1b1f27;
+  --input: #2c323d;
+  --ring: #a9baf0;
+  --label: #1c2440;
+  --ok: #5fd39b;
+  --ok-bg: #0f2a1f;
+  --warning: #f0b955;
+  --warning-bg: #2e2208;
+  --error: #ff8a93;
+  --error-bg: #3a1418;
+  --neutral: #b4bac4;
+  --neutral-bg: #1e222a;
+  --card-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+  --sidebar: #12151c;
+  --sidebar-foreground: #eef0f3;
+  --sidebar-primary: #a9baf0;
+  --sidebar-primary-foreground: #0e1a40;
+  --sidebar-accent: #1c2440;
+  --sidebar-accent-foreground: #c3cff5;
+  --sidebar-border: #262b35;
+  --sidebar-ring: #a9baf0;
 }
 
 @layer base {
