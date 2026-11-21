@@ -3,7 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 
 import { teamKey, useTeamMutation } from "@/hooks/use-team";
-import { getCompletion, listTodos, setTodoDone } from "@/lib/api/todos";
+import { getCompletion, getCompletionWeeks, listTodos, setTodoDone } from "@/lib/api/todos";
 
 export function useTodos(teamId: string) {
   return useQuery({ queryKey: [...teamKey(teamId), "todos"], queryFn: () => listTodos(teamId) });
@@ -11,6 +11,13 @@ export function useTodos(teamId: string) {
 
 export function useCompletion(teamId: string) {
   return useQuery({ queryKey: [...teamKey(teamId), "todos", "completion"], queryFn: () => getCompletion(teamId) });
+}
+
+export function useCompletionWeeks(teamId: string) {
+  return useQuery({
+    queryKey: [...teamKey(teamId), "todos", "completion", "weeks"],
+    queryFn: () => getCompletionWeeks(teamId),
+  });
 }
 
 export function useSetTodoDone(teamId: string) {

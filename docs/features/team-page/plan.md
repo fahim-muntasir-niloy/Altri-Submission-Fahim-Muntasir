@@ -24,8 +24,15 @@ Out of scope here: the meeting page and the Start / Join meeting control (next f
 
 ### UI
 
-- **Layout:** content up to 1760px wide (header matches). Main column: Scorecard, Rocks, Issues; To-Dos in a 340-400px column on the right. Below `lg` everything stacks, To-Dos last.
+- **Layout:** content up to 1760px wide (header matches). Insight cards on top (4 across on `xl`, 2 on `sm`). Main column: Scorecard, Rocks, Issues; To-Dos in a 340-400px column on the right. Below `lg` everything stacks, To-Dos last.
 
+- **At a glance (insight cards):** four cards above everything, each a headline number, one line of context and a small chart with hover details:
+  - Scorecard: Measurables on track last closed week ("2 of 5", "3 off track") + a line of on-track count per closed week (12 weeks), counted from the statuses the API returns.
+  - Rocks: on track or complete of total + a status bar (Complete / On track / Off track) with the Rocks listed on hover.
+  - Issues: unsolved count, how many at priority 5, solved count + a priority bar (same `--priority-*` colours as the donut) with titles on hover.
+  - To-Dos: last closed week's completion % and target badge, open/overdue counts + weekly completion bars for the 12 closed weeks with the 90% target as a dashed line. Weeks with nothing due have no bar (a line would invent values).
+  - No trend for Rocks or Issues: the data has no history of Rock status, and bucketing Issues into weeks would mean computing company-time weeks in the browser, which CLAUDE.md keeps in the backend.
+  - Backend: `GET /teams/{id}/todos/completion/weeks` returns completion for the 13 Scorecard weeks from one read, using the same `completion_for_week` rule as the rules report (tested against `rules_report.json`). The current week is dropped from the chart because it isn't closed.
 - **Scorecard:** table, sticky Measurable column, 13 week columns, last closed week shaded, "This week" marked. Each cell shows the value with ✓ / ✕ / ○. Off-track cells get the error tint. Clicking a cell opens a popover: score input (react-hook-form + zod), Save, Clear, the status, and on off-track cells "Make it an Issue" (shows the created or already-open Issue). The table scrolls horizontally on small screens.
 - **Issues:** tabs Unsolved / Solved. Add form (title + optional priority). Rows: priority select (5 high … 1 low, or none), title, owner, opened date, source chip (Measurable · week). Actions: "Solve" (inline form, note required) and "+ To-Do" (inline form, title + owner from members who can own, due in 7 days from the API).
 - **Issues by priority (donut):** in the Unsolved tab, a shadcn `chart` (Recharts) donut of unsolved Issues by priority, total in the middle, legend with counts beside it (doubles as the table view). Hovering a slice shows the priority, the count and the Issue titles. Priority is ordinal, so the colours are one hue light to dark (the dataviz guide's blue ramp; DESIGN.md's chart-1 is the same blue), flipped in dark mode so priority 5 stays the most prominent; "No priority" is neutral grey. Both ramps pass the dataviz ordinal checks (`validate_palette.js --ordinal`). Colours live as `--priority-*` tokens in `globals.css`.
@@ -63,7 +70,7 @@ Out of scope here: the meeting page and the Start / Join meeting control (next f
 ## Components
 
 - `components/layout/`: `app-shell`, `brand`, `team-switcher`, `user-menu`, `theme-toggle`, `providers`
-- `components/team/team-overview`: the page; `components/shared/`: `section-card`, `status-badge`
+- `components/team/team-overview`: the page; `components/insights/`: `insights-row`, `insight-card`, `scorecard-insight`, `rocks-insight`, `issues-insight`, `todos-insight`, `segment-bar`, `trend-tooltip`; `components/shared/`: `section-card`, `status-badge`
 - `components/scorecard/`: `scorecard-card`, `score-cell` (popover), `score-form`, `measurable-status`
 - `components/issues/`: `issues-card`, `issues-by-priority`, `issue-form`, `issue-row`, `solved-issue-row`, `issue-meta`, `priority-select`, `solve-issue-form`, `issue-todo-form`
 - `components/todos/`: `todos-card`, `completion-summary`, `todo-row`

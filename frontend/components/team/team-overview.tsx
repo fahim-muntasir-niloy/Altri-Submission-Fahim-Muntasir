@@ -4,6 +4,7 @@ import { CalendarDaysIcon, ShieldAlertIcon } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 
+import { InsightsRow } from "@/components/insights/insights-row";
 import { IssuesCard } from "@/components/issues/issues-card";
 import { RocksCard } from "@/components/rocks/rocks-card";
 import { ScorecardCard } from "@/components/scorecard/scorecard-card";
@@ -57,6 +58,7 @@ export function TeamOverview() {
           </p>
         )}
       </div>
+      <InsightsRow teamId={teamId} />
       {/* Main column: Scorecard, Rocks, Issues. To-Dos run down the right side on wide
           screens and come last when the columns stack. */}
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(340px,400px)]">

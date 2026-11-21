@@ -21,5 +21,7 @@ export type Completion = {
 
 export const listTodos = (teamId: string) => api<Todo[]>(`/teams/${teamId}/todos`);
 export const getCompletion = (teamId: string) => api<Completion>(`/teams/${teamId}/todos/completion`);
+/** The 13 Scorecard weeks, ending with the current (still open) week. */
+export const getCompletionWeeks = (teamId: string) => api<Completion[]>(`/teams/${teamId}/todos/completion/weeks`);
 export const setTodoDone = (teamId: string, todoId: string, done: boolean) =>
   api<Todo>(`/teams/${teamId}/todos/${todoId}`, { method: "PATCH", body: { done } });
