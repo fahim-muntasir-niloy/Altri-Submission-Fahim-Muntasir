@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Sign in · Team Meetings" };
 
 export default function LoginPage() {
   return (
-    <main className="flex flex-1 flex-col items-center bg-linear-to-b from-secondary to-background to-[320px] px-4 py-16 sm:py-24">
+    <main className="flex flex-1 flex-col items-center justify-center bg-linear-to-b from-secondary to-background to-[320px] px-4 py-12">
       <div className="grid w-full max-w-[440px] gap-8">
         <div className="justify-self-center">
           <Brand />
