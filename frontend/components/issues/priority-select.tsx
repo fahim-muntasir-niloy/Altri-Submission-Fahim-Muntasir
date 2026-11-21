@@ -31,8 +31,8 @@ export function PrioritySelect({ value, onChange, disabled, compact = false, cla
       <SelectTrigger
         aria-label={`Priority: ${label}`}
         className={cn(
-          "h-10 rounded-lg bg-background text-sm tabular-nums",
-          compact && "w-14 justify-center gap-1 px-1.5 font-semibold [&>svg:last-child]:hidden",
+          "rounded-lg bg-background text-sm tabular-nums data-[size=default]:h-10",
+          compact && "w-14 justify-center gap-1 px-1.5 font-semibold data-[size=default]:h-9 [&>svg:last-child]:hidden",
           className,
         )}
       >

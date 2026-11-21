@@ -13,7 +13,7 @@ export function TeamSwitcher({ teamId }: { teamId: string }) {
 
   return (
     <Select value={teamId} onValueChange={(id: string | null) => id && router.push(`/teams/${id}`)}>
-      <SelectTrigger aria-label="Team" className="h-10 gap-2 rounded-lg bg-background px-3 text-[15px] font-semibold">
+      <SelectTrigger aria-label="Team" className="gap-2 rounded-lg data-[size=default]:h-10 bg-background px-3 text-[15px] font-semibold">
         <UsersRoundIcon className="size-4 text-muted-foreground" aria-hidden="true" />
         <SelectValue>{() => current?.name ?? "Team"}</SelectValue>
       </SelectTrigger>

@@ -55,7 +55,7 @@ export function IssueTodoForm({ teamId, issueId, onClose }: IssueTodoFormProps) 
           name="ownerId"
           render={({ field }) => (
             <Select value={field.value || null} onValueChange={(value: string | null) => field.onChange(value ?? "")}>
-              <SelectTrigger aria-label="Owner" className="h-10 w-full rounded-lg bg-background text-sm">
+              <SelectTrigger aria-label="Owner" className="w-full rounded-lg bg-background text-sm data-[size=default]:h-10">
                 <SelectValue placeholder="Choose an owner">
                   {(value: string | null) => owners.find((owner) => owner.id === value)?.name ?? "Choose an owner"}
                 </SelectValue>

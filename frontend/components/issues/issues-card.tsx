@@ -1,6 +1,6 @@
 "use client";
 
-import { CircleAlertIcon } from "lucide-react";
+import { CircleAlertIcon, CircleCheckIcon, CircleDotIcon } from "lucide-react";
 
 import { IssueForm } from "@/components/issues/issue-form";
 import { IssueRow } from "@/components/issues/issue-row";
@@ -12,6 +12,9 @@ import { useCanWrite } from "@/hooks/use-auth";
 import { useIssues } from "@/hooks/use-issues";
 
 const LIST = "divide-y divide-border-soft";
+// Active tab in the brand colour so the open list is obvious at a glance.
+const TAB =
+  "h-full gap-1.5 px-3 text-[13px] data-active:bg-primary data-active:text-primary-foreground dark:data-active:border-transparent dark:data-active:bg-primary dark:data-active:text-primary-foreground";
 
 export function IssuesCard({ teamId }: { teamId: string }) {
   const canWrite = useCanWrite();
@@ -21,11 +24,13 @@ export function IssuesCard({ teamId }: { teamId: string }) {
   return (
     <SectionCard icon={CircleAlertIcon} title="Issues" meta="Unsolved Issues in order: priority, then oldest first">
       <Tabs defaultValue="unsolved" className="gap-4">
-        <TabsList className="h-9 w-fit">
-          <TabsTrigger value="unsolved" className="px-3 text-[13px]">
+        <TabsList className="h-10 w-fit gap-1 bg-muted p-1">
+          <TabsTrigger value="unsolved" className={TAB}>
+            <CircleDotIcon />
             Unsolved{unsolved.data && ` · ${unsolved.data.length}`}
           </TabsTrigger>
-          <TabsTrigger value="solved" className="px-3 text-[13px]">
+          <TabsTrigger value="solved" className={TAB}>
+            <CircleCheckIcon />
             Solved{solved.data && ` · ${solved.data.length}`}
           </TabsTrigger>
         </TabsList>
