@@ -6,6 +6,7 @@ from contextlib import asynccontextmanager, suppress
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from scalar_fastapi import get_scalar_api_reference
 
 from app.core.config import get_settings
 from app.core.db import create_engine, create_sessionmaker
@@ -55,3 +56,8 @@ install_error_handlers(app)
 
 for router in (health, auth, teams, scorecard, issues, todos, rocks, meetings, meeting_socket):
     app.include_router(router.router)
+
+
+@app.get("/docs", include_in_schema=False)
+async def scalar_html():
+    return get_scalar_api_reference(openapi_url=app.openapi_url, title=app.title)
