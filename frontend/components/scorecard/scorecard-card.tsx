@@ -29,7 +29,7 @@ export function ScorecardCard({ teamId }: { teamId: string }) {
           <Table className="min-w-[1080px] text-sm">
             <TableHeader>
               <TableRow className="hover:bg-transparent">
-                <TableHead className="sticky left-0 z-10 min-w-52 bg-card text-[13px]">Measurable</TableHead>
+                <TableHead className="sticky left-0 z-10 min-w-44 bg-card text-[13px]">Measurable</TableHead>
                 <TableHead className="border-r border-border-soft text-[13px]">Goal</TableHead>
                 {data.weeks.map((week) => {
                   const closed = week === data.last_closed_week;
@@ -38,13 +38,13 @@ export function ScorecardCard({ teamId }: { teamId: string }) {
                     <TableHead
                       key={week}
                       className={cn(
-                        "h-auto py-2 text-right align-bottom text-[13px] tabular-nums",
+                        "h-auto px-1.5 py-2 text-right align-bottom font-mono text-[13px] tabular-nums",
                         closed && "bg-muted",
                         (closed || current) && "font-semibold text-primary",
                       )}
                     >
-                      {closed && <span className="block text-[11px]">Last closed</span>}
-                      {current && <span className="block text-[11px]">This week</span>}
+                      {closed && <span className="block font-sans text-[11px]">Last closed</span>}
+                      {current && <span className="block font-sans text-[11px]">This week</span>}
                       {formatDay(week)}
                     </TableHead>
                   );
@@ -57,13 +57,13 @@ export function ScorecardCard({ teamId }: { teamId: string }) {
                 return (
                   <TableRow key={measurable.id} className="hover:bg-transparent">
                     <TableCell className="sticky left-0 z-10 bg-card py-2.5">
-                      <span className="block font-semibold">{measurable.name}</span>
+                      <span className="block font-heading font-semibold">{measurable.name}</span>
                       <span className="text-[13px] text-muted-foreground">
                         {measurable.owner.name}
                         {unit && ` · ${unit}`}
                       </span>
                     </TableCell>
-                    <TableCell className="border-r border-border-soft text-body tabular-nums">
+                    <TableCell className="border-r border-border-soft font-mono text-body tabular-nums">
                       {formatGoal(measurable.goal)}
                     </TableCell>
                     {measurable.cells.map((cell) => (

@@ -25,7 +25,7 @@ export function TodoRow({ teamId, todo }: { teamId: string; todo: Todo }) {
         onCheckedChange={(checked) => setDone.mutate({ todoId: todo.id, done: checked })}
       />
       <div className="min-w-0">
-        <p className={cn("leading-snug font-semibold", done && "font-medium text-muted-foreground line-through")}>
+        <p className={cn("font-heading leading-snug font-semibold", done && "font-medium text-muted-foreground line-through")}>
           {todo.title}
         </p>
         <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-muted-foreground">
@@ -43,7 +43,7 @@ export function TodoRow({ teamId, todo }: { teamId: string; todo: Todo }) {
         </div>
       </div>
       <div className="grid justify-items-end gap-1 text-[13px] text-body">
-        <span className="flex items-center gap-1 whitespace-nowrap tabular-nums">
+        <span className="flex items-center gap-1 font-mono whitespace-nowrap tabular-nums">
           <CalendarIcon className="size-3.5" aria-hidden="true" />
           Due {formatDay(todo.due_date)}
         </span>

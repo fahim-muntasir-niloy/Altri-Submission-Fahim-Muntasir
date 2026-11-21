@@ -32,6 +32,7 @@ export function PrioritySelect({ value, onChange, disabled, compact = false, cla
         aria-label={`Priority: ${label}`}
         className={cn(
           "h-10 rounded-lg bg-background text-sm tabular-nums",
+          compact && "font-mono",
           compact && "w-14 justify-center gap-1 px-1.5 font-semibold [&>svg:last-child]:hidden",
           className,
         )}

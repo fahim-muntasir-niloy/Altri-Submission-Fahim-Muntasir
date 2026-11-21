@@ -14,7 +14,7 @@ export function CompletionSummary({ teamId }: { teamId: string }) {
 
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg bg-muted p-4">
-      <span className="text-[26px] leading-none font-semibold tabular-nums">
+      <span className="font-mono text-[26px] leading-none font-semibold tabular-nums">
         {data.rate_percent === null ? "–" : `${data.rate_percent}%`}
       </span>
       <span className="text-[13px] leading-snug text-body tabular-nums">

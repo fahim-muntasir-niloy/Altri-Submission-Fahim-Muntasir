@@ -34,7 +34,7 @@ export function ScoreCell({ teamId, measurable, cell }: ScoreCellProps) {
       <PopoverTrigger
         aria-label={`${measurable.name}, week of ${formatDay(cell.week_start)}: ${cell.value ?? "no score"}, ${label}`}
         className={cn(
-          "flex h-10 w-full min-w-16 items-center justify-end gap-1.5 rounded-md px-2 text-sm tabular-nums outline-none hover:ring-1 hover:ring-border focus-visible:ring-2 focus-visible:ring-ring/40",
+          "flex h-10 w-full min-w-14 items-center justify-end gap-1 rounded-md px-1.5 font-mono text-sm tabular-nums outline-none hover:ring-1 hover:ring-border focus-visible:ring-2 focus-visible:ring-ring/40",
           CELL_TONE[cell.status],
         )}
       >

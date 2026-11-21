@@ -29,7 +29,7 @@ export function IssueRow({ teamId, issue }: { teamId: string; issue: Issue }) {
       />
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
-          <p className="leading-snug font-semibold">{issue.title}</p>
+          <p className="font-heading leading-snug font-semibold">{issue.title}</p>
           <IssueMeta issue={issue} dateLabel="Opened" date={issue.created_at} />
         </div>
         {canWrite && (
