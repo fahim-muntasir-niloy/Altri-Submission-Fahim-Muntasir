@@ -1,9 +1,10 @@
 "use client";
 
 import { ChartColumnIcon, CheckIcon, XIcon } from "lucide-react";
-import { Line, LineChart, Tooltip, YAxis } from "recharts";
+import { Line, LineChart, ReferenceLine, Tooltip, YAxis } from "recharts";
 
 import { InsightCard } from "@/components/insights/insight-card";
+import { REFERENCE_LABEL, TrendAxis } from "@/components/insights/trend-axis";
 import { TrendTooltip } from "@/components/insights/trend-tooltip";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { ChartContainer, type ChartConfig } from "@/components/ui/chart";
@@ -13,7 +14,9 @@ import { formatDay } from "@/lib/utils/format";
 
 type Point = { week: string; onTrack: number; total: number };
 
-const CONFIG = { onTrack: { label: "On track", color: "var(--chart-1)" } } satisfies ChartConfig;
+const CONFIG = {
+  onTrack: { label: "On track", color: "var(--chart-1)" },
+} satisfies ChartConfig;
 
 /** Measurables on track per closed week, counted from the statuses the API returns. */
 function onTrackByWeek(scorecard: Scorecard): Point[] {
@@ -53,31 +56,50 @@ export function ScorecardInsight({ teamId }: { teamId: string }) {
       detail={last && `on track last closed week (${formatDay(last.week)}) · trend over ${points.length} weeks`}
       chart={
         last && (
-          <ChartContainer config={CONFIG} className="aspect-auto h-24 w-full" initialDimension={{ width: 280, height: 56 }}>
-            <LineChart data={points} margin={{ top: 6, right: 6, bottom: 6, left: 6 }}>
-              <YAxis hide domain={[0, last.total]} />
-              <Tooltip
-                cursor={{ stroke: "var(--border)" }}
-                content={
-                  <TrendTooltip<Point>
-                    describe={(point) => ({
-                      title: `Week of ${formatDay(point.week)}`,
-                      detail: `${point.onTrack} of ${point.total} on track`,
-                    })}
-                  />
-                }
-              />
-              <Line
-                dataKey="onTrack"
-                type="monotone"
-                stroke="var(--color-onTrack)"
-                strokeWidth={2}
-                dot={false}
-                activeDot={{ r: 4 }}
-                isAnimationActive={false}
-              />
-            </LineChart>
-          </ChartContainer>
+          <>
+            <ChartContainer
+              config={CONFIG}
+              className="aspect-auto h-24 w-full"
+              initialDimension={{ width: 280, height: 96 }}
+            >
+              <LineChart data={points} margin={{ top: 18, right: 6, bottom: 6, left: 6 }}>
+                <YAxis hide domain={[0, last.total]} />
+                {/* The goal: every Measurable on track. */}
+                <ReferenceLine
+                  y={last.total}
+                  stroke="var(--muted-foreground)"
+                  strokeDasharray="3 3"
+                  label={{
+                    ...REFERENCE_LABEL,
+                    value: `Goal: all ${last.total}`,
+                    position: "insideTopLeft",
+                    dy: -16,
+                  }}
+                />
+                <Tooltip
+                  cursor={{ stroke: "var(--border)" }}
+                  content={
+                    <TrendTooltip<Point>
+                      describe={(point) => ({
+                        title: `Week of ${formatDay(point.week)}`,
+                        detail: `${point.onTrack} of ${point.total} on track`,
+                      })}
+                    />
+                  }
+                />
+                <Line
+                  dataKey="onTrack"
+                  type="monotone"
+                  stroke="var(--color-onTrack)"
+                  strokeWidth={2}
+                  dot={false}
+                  activeDot={{ r: 4 }}
+                  isAnimationActive={false}
+                />
+              </LineChart>
+            </ChartContainer>
+            <TrendAxis from={points[0].week} to={last.week} />
+          </>
         )
       }
     />

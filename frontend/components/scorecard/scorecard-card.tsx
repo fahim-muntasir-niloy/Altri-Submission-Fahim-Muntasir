@@ -2,8 +2,7 @@
 
 import { ChartColumnIcon } from "lucide-react";
 
-import { MEASURABLE_STATUS } from "@/components/scorecard/measurable-status";
-import { ScoreCell } from "@/components/scorecard/score-cell";
+import { NoScore, ScoreCell } from "@/components/scorecard/score-cell";
 import { SectionCard } from "@/components/shared/section-card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -18,6 +17,7 @@ export function ScorecardCard({ teamId }: { teamId: string }) {
 
   return (
     <SectionCard
+      variant="primary"
       icon={ChartColumnIcon}
       title="Scorecard"
       meta={data && `${data.weeks.length} weeks · ${formatWeeksSpan(data.weeks[0], data.current_week)}`}
@@ -43,8 +43,8 @@ export function ScorecardCard({ teamId }: { teamId: string }) {
                         (closed || current) && "font-semibold text-primary",
                       )}
                     >
-                      {closed && <span className="block text-[11px]">Last closed</span>}
-                      {current && <span className="block text-[11px]">This week</span>}
+                      {closed && <span className="block text-xs">Last closed</span>}
+                      {current && <span className="block text-xs">This week</span>}
                       {formatDay(week)}
                     </TableHead>
                   );
@@ -80,21 +80,22 @@ export function ScorecardCard({ teamId }: { teamId: string }) {
             </TableBody>
           </Table>
           <ul className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] text-body">
-            {Object.entries(MEASURABLE_STATUS).map(([status, { icon: Icon, label }]) => (
-              <li key={status} className="flex items-center gap-1.5">
-                <Icon
-                  className={cn(
-                    "size-3.5",
-                    status === "on_track" && "text-ok",
-                    status === "off_track" && "text-error",
-                    status === "pending" && "text-neutral",
-                  )}
-                  aria-hidden="true"
-                />
-                {label}
-                {status === "pending" && " (this week, no score yet)"}
-              </li>
-            ))}
+            <li className="flex items-center gap-1.5">
+              <span aria-hidden="true" className="rounded bg-error-bg px-1.5 font-semibold text-error tabular-nums">
+                12
+              </span>
+              Off track (missed the goal)
+            </li>
+            <li className="flex items-center gap-1.5">
+              <span aria-hidden="true" className="px-1.5 tabular-nums">
+                12
+              </span>
+              On track
+            </li>
+            <li className="flex items-center gap-1.5">
+              <NoScore />
+              No score yet
+            </li>
             {canWrite && <li className="text-muted-foreground">Select a cell to edit its score.</li>}
           </ul>
         </>

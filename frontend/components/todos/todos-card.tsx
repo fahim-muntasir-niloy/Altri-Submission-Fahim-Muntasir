@@ -3,7 +3,6 @@
 import { ChevronRightIcon, ListTodoIcon } from "lucide-react";
 
 import { SectionCard } from "@/components/shared/section-card";
-import { CompletionSummary } from "@/components/todos/completion-summary";
 import { TodoRow } from "@/components/todos/todo-row";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -22,7 +21,6 @@ export function TodosCard({ teamId }: { teamId: string }) {
   return (
     <SectionCard icon={ListTodoIcon} title="To-Dos" meta="Due within 7 days of being added">
       <div className="grid gap-3 text-sm">
-        <CompletionSummary teamId={teamId} />
         {error && <p className="text-error">{error.message}</p>}
         {!data && !error && <Skeleton className="h-40 w-full rounded-lg" />}
         {data && open.length === 0 && <p className="py-6 text-center text-muted-foreground">Nothing open.</p>}

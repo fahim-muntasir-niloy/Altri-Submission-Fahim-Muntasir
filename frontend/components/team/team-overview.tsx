@@ -9,11 +9,13 @@ import { IssuesCard } from "@/components/issues/issues-card";
 import { RocksCard } from "@/components/rocks/rocks-card";
 import { ScorecardCard } from "@/components/scorecard/scorecard-card";
 import { TodosCard } from "@/components/todos/todos-card";
+import { TEAM_COLUMNS } from "@/components/team/team-columns";
 import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useScorecard } from "@/hooks/use-scorecard";
 import { useMembers, useTeam } from "@/hooks/use-team";
 import { ApiError } from "@/lib/api/client";
+import { cn } from "@/lib/utils";
 import { formatWeekRange } from "@/lib/utils/format";
 
 function NoAccess({ message }: { message: string }) {
@@ -21,7 +23,13 @@ function NoAccess({ message }: { message: string }) {
     <div className="mx-auto grid max-w-md justify-items-center gap-3 py-24 text-center">
       <ShieldAlertIcon className="size-10 text-muted-foreground" aria-hidden="true" />
       <h1 className="text-xl font-semibold">{message}</h1>
-      <Link href="/" className={buttonVariants({ variant: "outline", className: "h-10 rounded-lg px-4 text-sm" })}>
+      <Link
+        href="/"
+        className={buttonVariants({
+          variant: "outline",
+          className: "h-10 rounded-lg px-4 text-sm",
+        })}
+      >
         Go to your team
       </Link>
     </div>
@@ -61,7 +69,7 @@ export function TeamOverview() {
       <InsightsRow teamId={teamId} />
       {/* Main column: Scorecard, Rocks, Issues. To-Dos run down the right side on wide
           screens and come last when the columns stack. */}
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(340px,400px)]">
+      <div className={cn("grid items-start gap-6", TEAM_COLUMNS)}>
         <div className="grid min-w-0 gap-6 lg:col-start-1">
           <ScorecardCard teamId={teamId} />
           <RocksCard teamId={teamId} />

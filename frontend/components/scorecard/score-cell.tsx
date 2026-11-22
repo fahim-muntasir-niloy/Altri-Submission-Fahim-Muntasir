@@ -15,10 +15,17 @@ import { cn } from "@/lib/utils";
 import { formatDay, formatGoal } from "@/lib/utils/format";
 
 const CELL_TONE = {
-  on_track: "text-foreground [&>svg]:text-ok",
+  on_track: "text-foreground",
   off_track: "bg-error-bg font-semibold text-error",
   pending: "text-muted-foreground",
 } as const;
+
+/** A hollow dash: reads as "nothing entered", not as a zero or a value. */
+export function NoScore() {
+  return (
+    <span aria-hidden="true" className="inline-block h-1.5 w-3.5 rounded-full border-[1.5px] border-muted-foreground" />
+  );
+}
 
 type ScoreCellProps = { teamId: string; measurable: Measurable; cell: Cell };
 
@@ -26,8 +33,7 @@ export function ScoreCell({ teamId, measurable, cell }: ScoreCellProps) {
   const [open, setOpen] = useState(false);
   const canWrite = useCanWrite();
   const makeIssue = useMakeItAnIssue(teamId);
-  const { icon: Icon, label } = MEASURABLE_STATUS[cell.status];
-  const value = cell.value === null ? "–" : String(cell.value);
+  const { label } = MEASURABLE_STATUS[cell.status];
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -38,8 +44,7 @@ export function ScoreCell({ teamId, measurable, cell }: ScoreCellProps) {
           CELL_TONE[cell.status],
         )}
       >
-        {value}
-        <Icon className="size-3.5 shrink-0" aria-hidden="true" />
+        {cell.value === null ? <NoScore /> : cell.value}
       </PopoverTrigger>
       <PopoverContent align="end" className="w-80 gap-3 rounded-xl p-4 text-sm shadow-card">
         <div className="grid gap-1">
@@ -52,7 +57,9 @@ export function ScoreCell({ teamId, measurable, cell }: ScoreCellProps) {
         {canWrite ? (
           <ScoreForm teamId={teamId} measurable={measurable} cell={cell} onDone={() => setOpen(false)} />
         ) : (
-          <p className="text-[13px] text-muted-foreground">Score: {value}. Observers can&apos;t edit scores.</p>
+          <p className="text-[13px] text-muted-foreground">
+            Score: {cell.value ?? "none yet"}. Observers can&apos;t edit scores.
+          </p>
         )}
         {canWrite && cell.status === "off_track" && (
           <Button

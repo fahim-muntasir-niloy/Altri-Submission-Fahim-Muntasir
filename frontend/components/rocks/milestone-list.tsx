@@ -1,7 +1,7 @@
-import { CalendarIcon, CircleCheckIcon, CircleIcon, TriangleAlertIcon } from "lucide-react";
+import { CalendarIcon, CircleCheckIcon, CircleIcon } from "lucide-react";
 
-import { StatusBadge } from "@/components/shared/status-badge";
 import type { Milestone } from "@/lib/api/rocks";
+import { cn } from "@/lib/utils";
 import { formatDay } from "@/lib/utils/format";
 
 export function MilestoneList({ milestones }: { milestones: Milestone[] }) {
@@ -18,16 +18,15 @@ export function MilestoneList({ milestones }: { milestones: Milestone[] }) {
             <CircleIcon className="size-4 text-muted-foreground" aria-label="Not done" />
           )}
           <span className={milestone.done ? "text-muted-foreground" : undefined}>{milestone.title}</span>
-          <span className="flex items-center gap-2 justify-self-end">
-            {milestone.past_due && (
-              <StatusBadge tone="warning" icon={TriangleAlertIcon}>
-                Past due
-              </StatusBadge>
+          <span
+            className={cn(
+              "flex items-center gap-1 justify-self-end text-[13px] whitespace-nowrap text-muted-foreground tabular-nums",
+              milestone.past_due && "font-semibold text-error",
             )}
-            <span className="flex items-center gap-1 text-[13px] whitespace-nowrap text-muted-foreground tabular-nums">
-              <CalendarIcon className="size-3.5" aria-hidden="true" />
-              {formatDay(milestone.due_date)}
-            </span>
+          >
+            <CalendarIcon className="size-3.5" aria-hidden="true" />
+            {milestone.past_due && "Past due "}
+            {formatDay(milestone.due_date)}
           </span>
         </li>
       ))}

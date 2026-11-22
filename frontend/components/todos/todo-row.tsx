@@ -1,8 +1,7 @@
 "use client";
 
-import { CalendarIcon, CircleAlertIcon, TriangleAlertIcon, UserRoundIcon } from "lucide-react";
+import { CalendarIcon, CircleAlertIcon, UserRoundIcon } from "lucide-react";
 
-import { StatusBadge } from "@/components/shared/status-badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useCanWrite } from "@/hooks/use-auth";
 import { useSetTodoDone } from "@/hooks/use-todos";
@@ -25,7 +24,12 @@ export function TodoRow({ teamId, todo }: { teamId: string; todo: Todo }) {
         onCheckedChange={(checked) => setDone.mutate({ todoId: todo.id, done: checked })}
       />
       <div className="min-w-0">
-        <p className={cn("font-heading leading-snug font-semibold", done && "font-medium text-muted-foreground line-through")}>
+        <p
+          className={cn(
+            "font-heading leading-snug font-semibold",
+            done && "font-medium text-muted-foreground line-through",
+          )}
+        >
           {todo.title}
         </p>
         <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-muted-foreground">
@@ -42,17 +46,15 @@ export function TodoRow({ teamId, todo }: { teamId: string; todo: Todo }) {
           )}
         </div>
       </div>
-      <div className="grid justify-items-end gap-1 text-[13px] text-body">
-        <span className="flex items-center gap-1 whitespace-nowrap tabular-nums">
-          <CalendarIcon className="size-3.5" aria-hidden="true" />
-          Due {formatDay(todo.due_date)}
-        </span>
-        {todo.overdue && (
-          <StatusBadge tone="warning" icon={TriangleAlertIcon}>
-            Overdue
-          </StatusBadge>
+      <span
+        className={cn(
+          "flex items-center gap-1 text-[13px] whitespace-nowrap text-body tabular-nums",
+          todo.overdue && "font-semibold text-error",
         )}
-      </div>
+      >
+        <CalendarIcon className="size-3.5" aria-hidden="true" />
+        {todo.overdue ? "Overdue" : "Due"} {formatDay(todo.due_date)}
+      </span>
     </li>
   );
 }

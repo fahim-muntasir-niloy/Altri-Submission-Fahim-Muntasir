@@ -70,11 +70,21 @@ Out of scope here: the meeting page and the Start / Join meeting control (next f
 ## Components
 
 - `components/layout/`: `app-shell`, `brand`, `team-switcher`, `user-menu`, `theme-toggle`, `providers`
-- `components/team/team-overview`: the page; `components/insights/`: `insights-row`, `insight-card`, `scorecard-insight`, `rocks-insight`, `issues-insight`, `todos-insight`, `segment-bar`, `trend-tooltip`; `components/shared/`: `section-card`, `status-badge`
+- `components/team/team-overview`: the page; `components/insights/`: `insights-row`, `insight-card`, `scorecard-insight`, `rocks-insight`, `issues-insight`, `todos-insight`, `segment-bar`, `trend-tooltip`, `trend-axis`; `components/team/team-columns` (the shared two-column grid); `components/shared/`: `section-card`, `status-badge`
 - `components/scorecard/`: `scorecard-card`, `score-cell` (popover), `score-form`, `measurable-status`
 - `components/issues/`: `issues-card`, `issues-by-priority`, `issue-form`, `issue-row`, `solved-issue-row`, `issue-meta`, `priority-select`, `solve-issue-form`, `issue-todo-form`
-- `components/todos/`: `todos-card`, `completion-summary`, `todo-row`
+- `components/todos/`: `todos-card`, `todo-row`
 - `components/rocks/`: `rocks-card`, `rock-row`, `rock-status`, `milestone-list`
+
+## Design review pass
+
+- [x] No duplicate stats: the To-Dos card no longer repeats the completion rate shown in the summary card.
+- [x] Scorecard cells: no ✓/✕ icons; only off-track cells are tinted, on-track is plain, a missing score is a hollow dash. Legend shows those three.
+- [x] Overdue To-Dos and past-due Milestones: red date text with the word ("Overdue Nov 4"), not amber pills.
+- [x] Trend charts carry their meaning: dashed goal line labelled "Goal: all N" on the Scorecard trend, "Target 90%" on the To-Do bars, first/last week under both. Donut kept (it lists the Issues on hover).
+- [x] Less repetition: `SectionCard` variants: Scorecard `primary` (bigger title), Rocks `flat` (rows on the page, no card).
+- [x] Summary row and sections share one column grid (`TEAM_COLUMNS`), so the To-Dos summary sits over the To-Dos list.
+- [x] Contrast: dark `--muted-foreground` raised to #aeb4be; week labels 11px → 12px.
 
 ## Open questions and assumptions
 
