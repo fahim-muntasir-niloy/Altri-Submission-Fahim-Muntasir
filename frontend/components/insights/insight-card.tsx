@@ -19,25 +19,25 @@ type InsightCardProps = {
 /** A glanceable summary tile: label, headline number, one line of context, a small chart. */
 export function InsightCard({ icon: Icon, label, value, detail, badge, chart }: InsightCardProps) {
   return (
-    <Card className="min-w-0 gap-3 rounded-xl px-5 py-5 text-sm shadow-card ring-border">
-      <div className="flex items-center gap-2 text-[13px] font-semibold text-muted-foreground">
-        <span className="grid size-7 place-items-center rounded-lg bg-label text-primary">
-          <Icon className="size-4" aria-hidden="true" />
+    <Card className="min-w-0 gap-4 rounded-xl px-6 py-6 text-sm shadow-card ring-border">
+      <div className="flex items-center gap-2.5 text-[15px] font-semibold text-muted-foreground">
+        <span className="grid size-9 place-items-center rounded-lg bg-label text-primary">
+          <Icon className="size-[18px]" aria-hidden="true" />
         </span>
         {label}
       </div>
       {value === undefined ? (
-        <Skeleton className="h-16 w-full rounded-lg" />
+        <Skeleton className="h-24 w-full rounded-lg" />
       ) : (
         <>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <span className="font-heading text-[28px] leading-none font-semibold tabular-nums">{value}</span>
+            <span className="font-heading text-[40px] leading-none font-semibold tabular-nums">{value}</span>
             {badge}
           </div>
-          {detail && <p className="text-[13px] text-body tabular-nums">{detail}</p>}
+          {detail && <p className="text-sm text-body tabular-nums">{detail}</p>}
         </>
       )}
-      {chart && <div className="mt-auto h-14">{chart}</div>}
+      {chart && <div className="mt-auto">{chart}</div>}
     </Card>
   );
 }

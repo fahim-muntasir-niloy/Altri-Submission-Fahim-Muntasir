@@ -53,7 +53,7 @@ export function ScorecardInsight({ teamId }: { teamId: string }) {
       detail={last && `on track last closed week (${formatDay(last.week)}) · trend over ${points.length} weeks`}
       chart={
         last && (
-          <ChartContainer config={CONFIG} className="aspect-auto size-full" initialDimension={{ width: 280, height: 56 }}>
+          <ChartContainer config={CONFIG} className="aspect-auto h-24 w-full" initialDimension={{ width: 280, height: 56 }}>
             <LineChart data={points} margin={{ top: 6, right: 6, bottom: 6, left: 6 }}>
               <YAxis hide domain={[0, last.total]} />
               <Tooltip

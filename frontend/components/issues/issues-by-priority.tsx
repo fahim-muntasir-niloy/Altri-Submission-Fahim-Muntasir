@@ -60,48 +60,37 @@ function SliceTooltip({ active, payload }: { active?: boolean; payload?: { paylo
   );
 }
 
-/** Unsolved Issues by priority: a donut with the total in the middle, a legend that doubles as the table. */
+/** Unsolved Issues by priority: a donut (hover a slice for its Issues) and a legend with counts. */
 export function IssuesByPriority({ issues }: { issues: Issue[] }) {
   const slices = toSlices(issues);
   const shown = slices.filter((slice) => slice.count > 0);
 
   return (
-    <div className="flex flex-wrap items-center gap-x-6 gap-y-3 rounded-lg bg-muted p-4">
-      <div className="relative size-32 shrink-0">
-        {/* Under the chart, so the hover tooltip always covers it. */}
-        <div className="pointer-events-none absolute inset-0 grid place-content-center text-center">
-          <span className="font-heading text-2xl leading-none font-semibold tabular-nums">{issues.length}</span>
-          <span className="text-[11px] text-muted-foreground">unsolved</span>
-        </div>
-        <ChartContainer config={CONFIG} className="relative z-10 aspect-square size-32" initialDimension={{ width: 128, height: 128 }}>
-          <PieChart>
-            <ChartTooltip cursor={false} allowEscapeViewBox={{ x: true, y: true }} content={<SliceTooltip />} />
-            <Pie
-              data={shown}
-              dataKey="count"
-              nameKey="label"
-              innerRadius={40}
-              outerRadius={62}
-              cornerRadius={4}
-              stroke="var(--muted)"
-              strokeWidth={2}
-              isAnimationActive={false}
-            >
-              {shown.map((slice) => (
-                <Cell key={slice.key} fill={CONFIG[slice.key].color} />
-              ))}
-            </Pie>
-          </PieChart>
-        </ChartContainer>
-      </div>
-      <ul className="grid min-w-44 flex-1 gap-1 text-[13px]" aria-label="Unsolved Issues by priority">
+    <div className="flex items-center gap-4">
+      <ChartContainer config={CONFIG} className="aspect-square size-32 shrink-0" initialDimension={{ width: 128, height: 128 }}>
+        <PieChart>
+          <ChartTooltip cursor={false} allowEscapeViewBox={{ x: true, y: true }} wrapperStyle={{ zIndex: 20 }} content={<SliceTooltip />} />
+          <Pie
+            data={shown}
+            dataKey="count"
+            nameKey="label"
+            innerRadius={38}
+            outerRadius={62}
+            cornerRadius={3}
+            stroke="var(--card)"
+            strokeWidth={2}
+            isAnimationActive={false}
+          >
+            {shown.map((slice) => (
+              <Cell key={slice.key} fill={CONFIG[slice.key].color} />
+            ))}
+          </Pie>
+        </PieChart>
+      </ChartContainer>
+      <ul className="grid min-w-0 flex-1 gap-1 text-[13px]" aria-label="Unsolved Issues by priority">
         {slices.map((slice) => (
           <li key={slice.key} className="flex items-center gap-2">
-            <span
-              aria-hidden="true"
-              className="size-2.5 shrink-0 rounded-sm"
-              style={{ background: CONFIG[slice.key].color }}
-            />
+            <span aria-hidden="true" className="size-2 shrink-0 rounded-full" style={{ background: CONFIG[slice.key].color }} />
             <span className={slice.count === 0 ? "text-muted-foreground" : "text-body"}>{slice.label}</span>
             <span className="ml-auto font-semibold tabular-nums">{slice.count}</span>
           </li>

@@ -55,7 +55,7 @@ export function TodosInsight({ teamId }: { teamId: string }) {
       detail={todos && `done last closed week · ${open.length} open, ${overdue} overdue`}
       chart={
         weeks && (
-          <ChartContainer config={CONFIG} className="aspect-auto size-full" initialDimension={{ width: 280, height: 56 }}>
+          <ChartContainer config={CONFIG} className="aspect-auto h-24 w-full" initialDimension={{ width: 280, height: 56 }}>
             <BarChart data={weeks} margin={{ top: 4, right: 2, bottom: 0, left: 2 }} barCategoryGap={3}>
               <YAxis hide domain={[0, 100]} />
               <ReferenceLine y={90} stroke="var(--muted-foreground)" strokeDasharray="3 3" />

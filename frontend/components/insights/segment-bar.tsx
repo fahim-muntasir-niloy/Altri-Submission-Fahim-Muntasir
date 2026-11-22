@@ -15,7 +15,7 @@ export function SegmentBar({ segments, label }: { segments: Segment[]; label: st
   const shown = segments.filter((segment) => segment.count > 0);
   return (
     <div className="grid gap-2">
-      <div className="flex h-3 gap-0.5 overflow-hidden rounded-full" role="img" aria-label={label}>
+      <div className="flex h-4 gap-0.5 overflow-hidden rounded-full" role="img" aria-label={label}>
         {shown.map((segment) => (
           <Tooltip key={segment.key}>
             <TooltipTrigger
@@ -39,7 +39,7 @@ export function SegmentBar({ segments, label }: { segments: Segment[]; label: st
           </Tooltip>
         ))}
       </div>
-      <ul className="flex flex-wrap gap-x-3 gap-y-1 text-[12px] text-muted-foreground">
+      <ul className="flex flex-wrap gap-x-3 gap-y-1 text-[13px] text-muted-foreground">
         {segments.map((segment) => (
           <li key={segment.key} className="flex items-center gap-1.5">
             <span aria-hidden="true" className="size-2 rounded-full" style={{ background: segment.color }} />
