@@ -43,8 +43,7 @@ export function formatDay(isoDate: string): string {
 export function formatWeekRange(weekStart: string): string {
   const start = plainDate(weekStart);
   const end = plainDate(weekStart, 6);
-  const endText =
-    start.getUTCMonth() === end.getUTCMonth() ? String(end.getUTCDate()) : dayFormat.format(end);
+  const endText = start.getUTCMonth() === end.getUTCMonth() ? String(end.getUTCDate()) : dayFormat.format(end);
   return `${dayFormat.format(start)} – ${endText}`;
 }
 
@@ -74,4 +73,23 @@ export function formatGoal(goal: Goal): string {
 /** "count" says nothing next to a number; every other unit is shown. */
 export function formatUnit(unit: string): string | null {
   return unit === "count" ? null : unit;
+}
+
+const companyTimeFormat = new Intl.DateTimeFormat("en-US", {
+  hour: "numeric",
+  minute: "2-digit",
+  timeZone: "America/Chicago",
+});
+
+/** A UTC timestamp shown as its time of day in company time: "9:02 AM". */
+export function formatTimestampTime(isoTimestamp: string): string {
+  return companyTimeFormat.format(new Date(isoTimestamp));
+}
+
+/** A duration as a clock: "4:07", "61:30". Whole seconds, rounded down like a stopwatch. */
+export function formatClock(milliseconds: number): string {
+  const totalSeconds = Math.max(0, Math.floor(milliseconds / 1000));
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  return `${minutes}:${String(seconds).padStart(2, "0")}`;
 }

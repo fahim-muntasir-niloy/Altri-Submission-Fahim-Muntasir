@@ -109,18 +109,33 @@ Pages under `app/teams/[teamId]/meeting/` and `app/teams/[teamId]/meetings/[meet
 ## Todos
 
 - [x] Plan
-- [ ] API client + types; hooks: active, meeting, summary, mutations
-- [ ] `useMeetingSocket`: state into the cache, invalidations, reconnect with backoff, close codes, status
-- [ ] Entry route + sidebar "Meeting" item with Live badge + Overview start/join button
-- [ ] Meeting room: header (agenda steps, timer, attendees, facilitator controls, end dialog)
-- [ ] Sections: Scorecard / IDS (+ new To-Dos) / Conclude (recap + rating)
-- [ ] Summary view (live end + seeded meetings)
-- [ ] Observer and no-access states; reconnect pill
+- [x] API client + types; hooks: active, meeting, summary, mutations
+- [x] `useMeetingSocket`: state into the cache, invalidations, reconnect with backoff, close codes, status
+- [x] Entry route + sidebar "Meeting" item with Live badge + Overview start/join button
+- [x] Meeting room: header (agenda steps, timer, attendees, facilitator controls, end dialog)
+- [x] Sections: Scorecard / IDS (+ new To-Dos) / Conclude (recap + rating)
+- [x] Summary view (live end + seeded meetings)
+- [x] Observer and no-access states; reconnect pill
 - [ ] Playwright: install, config, two-browser sync test, failure trace committed
 - [ ] Check in two browsers: start, join late, refresh mid-meeting (facilitator too), over time display, Observer, light/dark, phone width
 - [ ] decisions.md §3 (client timer), README (how to run e2e, fixture/clock note), CLAUDE.md folders
 
+## Notes
+
+- **Checked by hand** (one browser plus API calls as the second user; the backend only allows the `localhost:3000` origin):
+  - start;
+  - a join appearing live;
+  - Next moving the facilitator's page;
+  - the API advancing a member's page within a second;
+  - rating;
+  - end switching the member to the summary;
+  - the Live badge clearing.
+- **Clock blocker:** `clock.now()` returns `APP_NOW` unchanged, so every meeting timestamp (`started_at`, `section_started_at`, `server_now`) is the same instant. The timer then only counts time since the browser loaded the state: a refresh restarts it at 0:00, and two browsers that joined at different times show different times. This breaks "everyone sees the same timer" and needs a backend clock decision (see the open question below).
+- **Entry card** lists the sections without minutes; the minutes come only from the server's agenda.
+
 ## Open questions and assumptions
+
+- **Open: the meeting clock.** The server needs time that moves for meeting timestamps, while business rules keep the fixed `APP_NOW`. Waiting on a decision.
 
 - **Where to start a meeting?** The sidebar "Meeting" item and an Overview button. Both go to the entry route, which starts or joins.
 - **Who sees "Start"?** Admins and Team Members. Observers see "No meeting running" and can join one that is.

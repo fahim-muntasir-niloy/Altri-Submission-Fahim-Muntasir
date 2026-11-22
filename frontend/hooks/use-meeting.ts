@@ -32,9 +32,13 @@ export function received(meeting: Meeting): ReceivedMeeting {
   return { meeting, receivedAt: performance.now() };
 }
 
-/** Puts a fresh state in the cache (from a mutation or the socket). */
+/**
+ * Puts a fresh state in the cache (from a mutation or the socket). An ended meeting also
+ * clears the team's "running meeting", so the sidebar's Live badge goes in every browser.
+ */
 export function storeMeeting(queryClient: QueryClient, teamId: string, meeting: Meeting): void {
   queryClient.setQueryData(meetingKey(teamId, meeting.id), received(meeting));
+  if (meeting.ended_at) void queryClient.invalidateQueries({ queryKey: activeKey(teamId) });
 }
 
 /** The team's running meeting, or null. Polled: pages without a socket still notice a new meeting. */

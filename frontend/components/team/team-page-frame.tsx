@@ -27,10 +27,13 @@ function NoAccess({ message }: { message: string }) {
 /** Every team page: the team name and current weeks on top, or a no-access message. */
 export function TeamPageFrame({
   teamId,
+  action,
   className,
   children,
 }: {
   teamId: string;
+  /** Shown beside the team name, e.g. the Overview's meeting button. */
+  action?: ReactNode;
   /** Width limit for the content, e.g. a reading width for list pages. */
   className?: string;
   children: ReactNode;
@@ -52,20 +55,23 @@ export function TeamPageFrame({
         className,
       )}
     >
-      <div>
-        {team.data ? (
-          <h1 className="text-[34px] leading-tight font-semibold tracking-[-0.8px]">{team.data.name}</h1>
-        ) : (
-          <Skeleton className="h-10 w-56" />
-        )}
-        {scorecard.data && (
-          <p className="mt-1.5 flex flex-wrap items-center gap-x-2 text-body tabular-nums">
-            <CalendarDaysIcon className="size-4" aria-hidden="true" />
-            This week: {formatWeekRange(scorecard.data.current_week)}
-            <span className="text-muted-foreground">·</span>
-            Last closed week: {formatWeekRange(scorecard.data.last_closed_week)}
-          </p>
-        )}
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          {team.data ? (
+            <h1 className="text-[34px] leading-tight font-semibold tracking-[-0.8px]">{team.data.name}</h1>
+          ) : (
+            <Skeleton className="h-10 w-56" />
+          )}
+          {scorecard.data && (
+            <p className="mt-1.5 flex flex-wrap items-center gap-x-2 text-body tabular-nums">
+              <CalendarDaysIcon className="size-4" aria-hidden="true" />
+              This week: {formatWeekRange(scorecard.data.current_week)}
+              <span className="text-muted-foreground">·</span>
+              Last closed week: {formatWeekRange(scorecard.data.last_closed_week)}
+            </p>
+          )}
+        </div>
+        {action}
       </div>
       {children}
     </div>

@@ -9,7 +9,7 @@ import { TeamPageFrame } from "@/components/team/team-page-frame";
 import type { TeamPageId } from "@/components/team/team-pages";
 import { TodosCard } from "@/components/todos/todos-card";
 
-type Section = Exclude<TeamPageId, "overview">;
+type Section = Exclude<TeamPageId, "overview" | "meeting">;
 
 const CARDS: Record<Section, (props: { teamId: string }) => React.ReactNode> = {
   scorecard: ScorecardCard,

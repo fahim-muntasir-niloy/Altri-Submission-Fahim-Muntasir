@@ -41,9 +41,7 @@ export type MeetingSummary = {
 };
 
 /** Messages on the meeting socket. Clients send nothing; writes go through REST. */
-export type MeetingMessage =
-  | { type: "meeting"; meeting: Meeting }
-  | { type: "invalidate"; keys: string[] };
+export type MeetingMessage = { type: "meeting"; meeting: Meeting } | { type: "invalidate"; keys: string[] };
 
 const base = (teamId: string) => `/teams/${teamId}/meetings`;
 
@@ -56,10 +54,8 @@ export const setSection = (teamId: string, id: string, section: Section) =>
   api<Meeting>(`${base(teamId)}/${id}`, { method: "PATCH", body: { section } });
 export const rateMeeting = (teamId: string, id: string, rating: number) =>
   api<Meeting>(`${base(teamId)}/${id}/ratings/me`, { method: "PUT", body: { rating } });
-export const endMeeting = (teamId: string, id: string) =>
-  api<Meeting>(`${base(teamId)}/${id}/end`, { method: "POST" });
-export const getMeetingSummary = (teamId: string, id: string) =>
-  api<MeetingSummary>(`${base(teamId)}/${id}/summary`);
+export const endMeeting = (teamId: string, id: string) => api<Meeting>(`${base(teamId)}/${id}/end`, { method: "POST" });
+export const getMeetingSummary = (teamId: string, id: string) => api<MeetingSummary>(`${base(teamId)}/${id}/summary`);
 
 /** The socket URL: same host as the API, ws(s) scheme, token in the query (browsers can't set WS headers). */
 export function meetingSocketUrl(teamId: string, id: string, token: string): string {
