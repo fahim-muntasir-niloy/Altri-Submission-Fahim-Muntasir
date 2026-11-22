@@ -17,7 +17,6 @@ export function ScorecardCard({ teamId }: { teamId: string }) {
 
   return (
     <SectionCard
-      variant="primary"
       icon={ChartColumnIcon}
       title="Scorecard"
       meta={data && `${data.weeks.length} weeks · ${formatWeeksSpan(data.weeks[0], data.current_week)}`}

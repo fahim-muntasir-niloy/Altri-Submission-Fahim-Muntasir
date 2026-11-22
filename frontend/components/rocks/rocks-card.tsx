@@ -12,7 +12,6 @@ export function RocksCard({ teamId }: { teamId: string }) {
 
   return (
     <SectionCard
-      variant="flat"
       icon={MountainIcon}
       title="Rocks"
       meta={data && `${data.quarter} · select a Rock to see its Milestones`}
@@ -22,7 +21,7 @@ export function RocksCard({ teamId }: { teamId: string }) {
       {data?.rocks.length === 0 && (
         <p className="py-6 text-center text-sm text-muted-foreground">No Rocks this quarter.</p>
       )}
-      <ul className="divide-y divide-border-soft border-y border-border-soft text-sm">
+      <ul className="divide-y divide-border-soft text-sm">
         {data?.rocks.map((rock) => (
           <RockRow key={rock.id} rock={rock} />
         ))}

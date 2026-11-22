@@ -86,7 +86,7 @@ The single Team page became an Overview plus one page per area (see `docs/featur
 - [x] Scorecard cells: no ✓/✕ icons; only off-track cells are tinted, on-track is plain, a missing score is a hollow dash. Legend shows those three.
 - [x] Overdue To-Dos and past-due Milestones: red date text with the word ("Overdue Nov 4"), not amber pills.
 - [x] Trend charts carry their meaning: dashed goal line labelled "Goal: all N" on the Scorecard trend, "Target 90%" on the To-Do bars, first/last week under both. Donut kept (it lists the Issues on hover).
-- [x] Less repetition: `SectionCard` variants: Scorecard `primary` (bigger title), Rocks `flat` (rows on the page, no card).
+- [x] ~~Less repetition: `SectionCard` variants (Scorecard `primary`, Rocks `flat`)~~ Dropped once each area got its own page: with one section per page the variants only made pages look inconsistent, so every page uses the same card.
 - [x] Summary row and sections share one column grid (`TEAM_COLUMNS`), so the To-Dos summary sits over the To-Dos list.
 - [x] Contrast: dark `--muted-foreground` raised to #aeb4be; week labels 11px → 12px.
 
