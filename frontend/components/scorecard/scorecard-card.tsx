@@ -17,6 +17,7 @@ export function ScorecardCard({ teamId }: { teamId: string }) {
 
   return (
     <SectionCard
+      id="scorecard"
       variant="primary"
       icon={ChartColumnIcon}
       title="Scorecard"

@@ -65,9 +65,9 @@ tests/               Mirrors app/: rules/, api/, db/, cli/, core/; conftest.py s
 app/                 Routes only (App Router): page.tsx, layout.tsx, loading/error. Thin, compose components
 components/
   ui/                shadcn/ui primitives (generated; don't hand-edit beyond theming)
-  <domain>/          Feature components, one folder per domain: auth/, users/, team/, insights/, scorecard/, issues/, todos/, rocks/, meeting/, layout/ (shell, header, providers)
+  <domain>/          Feature components, one folder per domain: auth/, users/, team/, insights/, scorecard/, issues/, todos/, rocks/, meeting/, layout/ (shell, sidebar, providers)
   shared/            Small pieces used by several domains (section card, status badge)
-hooks/               TanStack Query hooks, one file per domain (use-issues.ts, use-scorecard.ts, …)
+hooks/               TanStack Query hooks, one file per domain (use-issues.ts, use-scorecard.ts, …), plus small UI hooks (use-mobile.ts, use-active-section.ts)
 lib/
   api/               Typed API client: client.ts (fetch wrapper, error shape), session.ts (stored token), one file per domain
   schemas/           zod schemas for forms, one file per domain, mirroring backend validation

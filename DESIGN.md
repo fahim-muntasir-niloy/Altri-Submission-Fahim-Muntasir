@@ -240,7 +240,7 @@ Two typefaces: **Gabarito** for headings and titles, **Sen** for everything else
 ## Layout
 
 - Page container 1240px; results and tables 1060px, centered.
-- **Header:** white, 72px, hairline bottom border; logo left, flat tool navigation right (no dropdowns).
+- **Navigation:** a left sidebar (shadcn `sidebar`, inset variant, collapses to icons): team menu on top, the page's sections as jump links (the one in view highlighted, counts as badges), the user at the bottom. The content panel has a sticky 56px top bar with a hairline bottom border: sidebar toggle, logo, theme toggle.
 - **Top of the page:** H1 and one supporting line, centered, then the **search field**, then a one-line trust note. Nothing competes with the tool above the fold.
 - **Results** directly under the search, grouped under question headings: "Can I safely pay this invoice?", "Who is it?", "What is the company's financial condition?", with a company card and warnings on top.
 - **Content sections** below are left-aligned and alternate types: numbered steps, a 3x2 grid of tool cards, a data sources table, FAQ accordion. The same section type never appears more than twice in a row.

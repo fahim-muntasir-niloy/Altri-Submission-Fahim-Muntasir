@@ -22,7 +22,7 @@ export function IssuesCard({ teamId }: { teamId: string }) {
   const solved = useIssues(teamId, "solved");
 
   return (
-    <SectionCard icon={CircleAlertIcon} title="Issues" meta="Unsolved Issues in order: priority, then oldest first">
+    <SectionCard id="issues" icon={CircleAlertIcon} title="Issues" meta="Unsolved Issues in order: priority, then oldest first">
       <Tabs defaultValue="unsolved" className="gap-4">
         <TabsList className="h-10 w-fit gap-1 bg-muted p-1">
           <TabsTrigger value="unsolved" className={TAB}>

@@ -50,8 +50,8 @@ export function TeamOverview() {
   }
 
   return (
-    <main className="mx-auto grid max-w-[1760px] gap-6 px-4 pt-8 pb-16 sm:px-6 lg:px-8">
-      <div>
+    <div className="mx-auto grid w-full max-w-[1760px] gap-6 px-4 pt-6 pb-16 sm:px-6 lg:px-8">
+      <div id="overview" className="scroll-mt-20">
         {team.data ? (
           <h1 className="text-[34px] leading-tight font-semibold tracking-[-0.8px]">{team.data.name}</h1>
         ) : (
@@ -79,6 +79,6 @@ export function TeamOverview() {
           <TodosCard teamId={teamId} />
         </div>
       </div>
-    </main>
+    </div>
   );
 }

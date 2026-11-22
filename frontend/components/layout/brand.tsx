@@ -1,7 +1,5 @@
-import { cn } from "@/lib/utils";
-
-/** Logo mark + product name. `compact` hides the name on phones (app header). */
-export function Brand({ compact = false }: { compact?: boolean }) {
+/** Logo mark + product name. */
+export function Brand() {
   return (
     <div className="flex items-center gap-2.5 font-heading text-[17px] font-semibold text-foreground">
       <span
@@ -10,7 +8,7 @@ export function Brand({ compact = false }: { compact?: boolean }) {
       >
         L10
       </span>
-      <span className={cn(compact && "hidden md:inline")}>Team Meetings</span>
+      <span>Team Meetings</span>
     </div>
   );
 }

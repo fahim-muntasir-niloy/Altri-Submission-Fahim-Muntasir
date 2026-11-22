@@ -4,13 +4,14 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
 
+import { AppSidebar } from "@/components/layout/app-sidebar";
 import { Brand } from "@/components/layout/brand";
-import { TeamSwitcher } from "@/components/layout/team-switcher";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
-import { UserMenu } from "@/components/layout/user-menu";
+import { Separator } from "@/components/ui/separator";
+import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { useSession } from "@/hooks/use-auth";
 
-/** Signed-in pages: 72px header (DESIGN.md nav) over the page. Sends you to sign-in without a session. */
+/** Signed-in pages: the app sidebar beside a sticky top bar and the page. Sends you to sign-in without a session. */
 export function AppShell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const { teamId } = useParams<{ teamId: string }>();
@@ -25,19 +26,24 @@ export function AppShell({ children }: { children: ReactNode }) {
   }, [ready, token, router]);
 
   return (
-    <>
-      <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur">
-        <div className="mx-auto flex h-[72px] max-w-[1760px] items-center gap-3 px-4 sm:gap-4 sm:px-6 lg:px-8">
+    <SidebarProvider>
+      {signedIn && <AppSidebar teamId={teamId} />}
+      <SidebarInset className="min-w-0">
+        <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b border-border bg-background/95 px-3 backdrop-blur md:rounded-t-xl sm:px-4">
+          {signedIn && (
+            <>
+              <SidebarTrigger aria-label="Toggle sidebar" className="size-9" />
+              <Separator orientation="vertical" className="mx-1 h-5 self-center" />
+            </>
+          )}
           <Link href="/" className="rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring/40">
-            <Brand compact />
+            <Brand />
           </Link>
-          {signedIn && <TeamSwitcher teamId={teamId} />}
           <div className="flex-1" />
           <ThemeToggle />
-          {signedIn && <UserMenu />}
-        </div>
-      </header>
-      <div className="flex-1">{signedIn && children}</div>
-    </>
+        </header>
+        {signedIn && children}
+      </SidebarInset>
+    </SidebarProvider>
   );
 }
