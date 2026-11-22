@@ -12,7 +12,6 @@ export function RocksCard({ teamId }: { teamId: string }) {
 
   return (
     <SectionCard
-      id="rocks"
       variant="flat"
       icon={MountainIcon}
       title="Rocks"

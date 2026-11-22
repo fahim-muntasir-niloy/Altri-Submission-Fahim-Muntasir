@@ -4,6 +4,7 @@ import { MountainIcon } from "lucide-react";
 
 import { InsightCard } from "@/components/insights/insight-card";
 import { SegmentBar, type Segment } from "@/components/insights/segment-bar";
+import { teamPageHref } from "@/components/team/team-pages";
 import { useRocks } from "@/hooks/use-rocks";
 import type { RockStatus } from "@/lib/api/rocks";
 
@@ -13,7 +14,7 @@ const STATUSES: { status: RockStatus; label: string; color: string }[] = [
   { status: "off_track", label: "Off track", color: "var(--error)" },
 ];
 
-export function RocksInsight({ teamId }: { teamId: string }) {
+export function RocksInsight({ teamId, className }: { teamId: string; className?: string }) {
   const { data } = useRocks(teamId);
   const rocks = data?.rocks ?? [];
   const segments: Segment[] = STATUSES.map(({ status, label, color }) => {
@@ -24,6 +25,8 @@ export function RocksInsight({ teamId }: { teamId: string }) {
 
   return (
     <InsightCard
+      href={teamPageHref(teamId, "rocks")}
+      className={className}
       icon={MountainIcon}
       label="Rocks"
       value={data && `${rocks.length - offTrack} of ${rocks.length}`}

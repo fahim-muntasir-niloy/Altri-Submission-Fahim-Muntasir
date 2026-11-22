@@ -19,7 +19,7 @@ export function TodosCard({ teamId }: { teamId: string }) {
     .sort((a, b) => (b.done_at ?? "").localeCompare(a.done_at ?? ""));
 
   return (
-    <SectionCard id="todos" icon={ListTodoIcon} title="To-Dos" meta="Due within 7 days of being added">
+    <SectionCard icon={ListTodoIcon} title="To-Dos" meta="Due within 7 days of being added">
       <div className="grid gap-3 text-sm">
         {error && <p className="text-error">{error.message}</p>}
         {!data && !error && <Skeleton className="h-40 w-full rounded-lg" />}

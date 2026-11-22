@@ -8,6 +8,7 @@ import { REFERENCE_LABEL, TrendAxis } from "@/components/insights/trend-axis";
 import { TrendTooltip } from "@/components/insights/trend-tooltip";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { ChartContainer, type ChartConfig } from "@/components/ui/chart";
+import { teamPageHref } from "@/components/team/team-pages";
 import { useCompletion, useCompletionWeeks, useTodos } from "@/hooks/use-todos";
 import type { Completion } from "@/lib/api/todos";
 import { formatDay } from "@/lib/utils/format";
@@ -26,7 +27,7 @@ function describe(week: Completion) {
   };
 }
 
-export function TodosInsight({ teamId }: { teamId: string }) {
+export function TodosInsight({ teamId, className }: { teamId: string; className?: string }) {
   const completion = useCompletion(teamId).data;
   const todos = useTodos(teamId).data;
   // Closed weeks only: the current week is still running, so its rate isn't final.
@@ -36,6 +37,8 @@ export function TodosInsight({ teamId }: { teamId: string }) {
 
   return (
     <InsightCard
+      href={teamPageHref(teamId, "todos")}
+      className={className}
       icon={ListTodoIcon}
       label="To-Dos"
       value={completion && (completion.rate_percent === null ? "–" : `${completion.rate_percent}%`)}
@@ -55,7 +58,7 @@ export function TodosInsight({ teamId }: { teamId: string }) {
           </StatusBadge>
         ))
       }
-      detail={todos && `done last closed week · ${open.length} open, ${overdue} overdue · weekly rate below`}
+      detail={todos && `done last closed week · ${open.length} open, ${overdue} overdue`}
       chart={
         weeks &&
         weeks.length > 0 && (

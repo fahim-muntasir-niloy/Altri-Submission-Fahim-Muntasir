@@ -5,8 +5,6 @@ import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/componen
 import { cn } from "@/lib/utils";
 
 type SectionCardProps = {
-  /** Anchor id the sidebar links to (see team-sections). */
-  id?: string;
   icon: LucideIcon;
   title: string;
   /** Small text under the title, e.g. the period the section covers. */
@@ -34,21 +32,12 @@ function Title({ icon: Icon, title, primary }: { icon: LucideIcon; title: string
 }
 
 /** A page section: icon + H2 + meta on top, content below (DESIGN.md card). */
-export function SectionCard({
-  id,
-  icon,
-  title,
-  meta,
-  action,
-  variant = "default",
-  className,
-  children,
-}: SectionCardProps) {
+export function SectionCard({ icon, title, meta, action, variant = "default", className, children }: SectionCardProps) {
   const metaLine = meta && <p className="text-[13px] text-muted-foreground tabular-nums">{meta}</p>;
 
   if (variant === "flat") {
     return (
-      <section id={id} className={cn("grid min-w-0 scroll-mt-20 gap-3 text-sm", className)}>
+      <section className={cn("grid min-w-0 gap-3 text-sm", className)}>
         <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
           <div className="grid gap-1">
             <Title icon={icon} title={title} primary={false} />
@@ -62,10 +51,7 @@ export function SectionCard({
   }
 
   return (
-    <Card
-      id={id}
-      className={cn("min-w-0 scroll-mt-20 gap-5 rounded-xl py-6 text-sm shadow-card ring-border", className)}
-    >
+    <Card className={cn("min-w-0 gap-5 rounded-xl py-6 text-sm shadow-card ring-border", className)}>
       <CardHeader className="px-6">
         <Title icon={icon} title={title} primary={variant === "primary"} />
         {metaLine}

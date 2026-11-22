@@ -70,11 +70,15 @@ Out of scope here: the meeting page and the Start / Join meeting control (next f
 ## Components
 
 - `components/layout/`: `app-shell`, `brand`, `team-switcher`, `user-menu`, `theme-toggle`, `providers`
-- `components/team/team-overview`: the page; `components/insights/`: `insights-row`, `insight-card`, `scorecard-insight`, `rocks-insight`, `issues-insight`, `todos-insight`, `segment-bar`, `trend-tooltip`, `trend-axis`; `components/team/team-columns` (the shared two-column grid); `components/shared/`: `section-card`, `status-badge`
+- `components/team/`: `team-overview` (bento), `team-page-frame`, `team-section-page`, `team-pages`; `components/insights/`: `insight-card`, `scorecard-insight`, `rocks-insight`, `issues-insight`, `todos-insight`, `segment-bar`, `trend-tooltip`, `trend-axis`; `components/shared/`: `section-card`, `status-badge`
 - `components/scorecard/`: `scorecard-card`, `score-cell` (popover), `score-form`, `measurable-status`
 - `components/issues/`: `issues-card`, `issues-by-priority`, `issue-form`, `issue-row`, `solved-issue-row`, `issue-meta`, `priority-select`, `solve-issue-form`, `issue-todo-form`
 - `components/todos/`: `todos-card`, `todo-row`
 - `components/rocks/`: `rocks-card`, `rock-row`, `rock-status`, `milestone-list`
+
+## Split into pages
+
+The single Team page became an Overview plus one page per area (see `docs/features/sidebar/plan.md`). The Overview shows only the four summary cards in a bento grid; each card links to its page. `TeamPageFrame` holds the shared header and no-access state; `TeamSectionPage` maps a route to its card.
 
 ## Design review pass
 

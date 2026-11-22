@@ -4,6 +4,7 @@ import { Cell, Pie, PieChart } from "recharts";
 
 import { ChartContainer, ChartTooltip, type ChartConfig } from "@/components/ui/chart";
 import type { Issue } from "@/lib/api/issues";
+import { cn } from "@/lib/utils";
 
 type SliceKey = keyof typeof CONFIG;
 type Slice = { key: SliceKey; label: string; count: number; titles: string[] };
@@ -60,22 +61,36 @@ function SliceTooltip({ active, payload }: { active?: boolean; payload?: { paylo
   );
 }
 
-/** Unsolved Issues by priority: a donut (hover a slice for its Issues) and a legend with counts. */
-export function IssuesByPriority({ issues }: { issues: Issue[] }) {
+/**
+ * Unsolved Issues by priority: a donut (hover a slice for its Issues) and a legend with counts.
+ * `stacked` puts a larger donut above the legend, for a tall card.
+ */
+export function IssuesByPriority({ issues, stacked = false }: { issues: Issue[]; stacked?: boolean }) {
+  const size = stacked ? 208 : 128;
   const slices = toSlices(issues);
   const shown = slices.filter((slice) => slice.count > 0);
 
   return (
-    <div className="flex items-center gap-4">
-      <ChartContainer config={CONFIG} className="aspect-square size-32 shrink-0" initialDimension={{ width: 128, height: 128 }}>
+    <div className={cn("flex items-center gap-4", stacked && "flex-col gap-6")}>
+      <ChartContainer
+        config={CONFIG}
+        className="aspect-square shrink-0"
+        style={{ width: size, height: size }}
+        initialDimension={{ width: size, height: size }}
+      >
         <PieChart>
-          <ChartTooltip cursor={false} allowEscapeViewBox={{ x: true, y: true }} wrapperStyle={{ zIndex: 20 }} content={<SliceTooltip />} />
+          <ChartTooltip
+            cursor={false}
+            allowEscapeViewBox={{ x: true, y: true }}
+            wrapperStyle={{ zIndex: 20 }}
+            content={<SliceTooltip />}
+          />
           <Pie
             data={shown}
             dataKey="count"
             nameKey="label"
-            innerRadius={38}
-            outerRadius={62}
+            innerRadius={size * 0.3}
+            outerRadius={size * 0.48}
             cornerRadius={3}
             stroke="var(--card)"
             strokeWidth={2}
@@ -87,10 +102,17 @@ export function IssuesByPriority({ issues }: { issues: Issue[] }) {
           </Pie>
         </PieChart>
       </ChartContainer>
-      <ul className="grid min-w-0 flex-1 gap-1 text-[13px]" aria-label="Unsolved Issues by priority">
+      <ul
+        className={cn("grid min-w-0 flex-1 gap-1 text-[13px]", stacked && "w-full flex-none gap-1.5 text-sm")}
+        aria-label="Unsolved Issues by priority"
+      >
         {slices.map((slice) => (
           <li key={slice.key} className="flex items-center gap-2">
-            <span aria-hidden="true" className="size-2 shrink-0 rounded-full" style={{ background: CONFIG[slice.key].color }} />
+            <span
+              aria-hidden="true"
+              className="size-2 shrink-0 rounded-full"
+              style={{ background: CONFIG[slice.key].color }}
+            />
             <span className={slice.count === 0 ? "text-muted-foreground" : "text-body"}>{slice.label}</span>
             <span className="ml-auto font-semibold tabular-nums">{slice.count}</span>
           </li>
