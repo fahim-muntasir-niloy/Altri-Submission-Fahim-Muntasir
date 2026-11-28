@@ -1,6 +1,6 @@
 from collections.abc import Collection, Iterable, Mapping
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from decimal import Decimal
 from typing import Literal
 
@@ -12,6 +12,23 @@ Section = Literal["scorecard", "ids", "conclude"]
 
 # Brief 2.3: Scorecard 5 min, IDS 60 min, Conclude 10 min.
 AGENDA: tuple[tuple[Section, int], ...] = (("scorecard", 5), ("ids", 60), ("conclude", 10))
+
+
+def meeting_now(
+    started_at: datetime,
+    real_started_at: datetime | None,
+    ended_at: datetime | None,
+    real_now: datetime,
+) -> datetime:
+    """The meeting's own clock: it starts at `started_at` (APP_NOW when it began) and runs
+    at real speed, so the section timer moves while business "now" stays fixed. It stops at
+    `ended_at`. A meeting with no real start (the seeded, ended ones) reads its start time.
+    """
+    if ended_at is not None:
+        return ended_at
+    if real_started_at is None:
+        return started_at
+    return started_at + max(real_now - real_started_at, timedelta(0))
 
 
 def meeting_rating(ratings: Collection[int]) -> Decimal | None:

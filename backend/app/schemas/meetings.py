@@ -31,6 +31,9 @@ class MeetingOut(ResponseModel):
     ended_at: datetime | None
     section: Section | None
     section_started_at: datetime | None
+    wrapping_up_at: datetime | None = Field(
+        description="Set while the facilitator is ending the meeting and attendees are rating"
+    )
     server_now: datetime = Field(
         description="Server clock when this state was built; clients use it to correct skew"
     )

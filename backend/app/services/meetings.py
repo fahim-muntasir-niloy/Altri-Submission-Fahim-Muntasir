@@ -8,15 +8,16 @@ meeting as ended. No in-process locks.
 
 from dataclasses import asdict
 from datetime import datetime
+from typing import Any
 
-from sqlalchemy import select, update
+from sqlalchemy import case, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app import models
 from app.realtime.events import publish
 from app.rules.measurables import Goal
-from app.rules.meetings import AGENDA, Section, summarize_meeting
+from app.rules.meetings import AGENDA, Section, meeting_now, summarize_meeting
 from app.rules.weeks import last_closed_week, local_date
 from app.schemas.issues import IssueRef
 from app.schemas.meetings import (
@@ -58,9 +59,10 @@ async def active_meeting_id(session: AsyncSession, access: TeamAccess) -> str | 
 
 async def _meeting(session: AsyncSession, access: TeamAccess, meeting_id: str) -> models.Meeting:
     meeting = await session.scalar(
-        select(models.Meeting).where(
-            models.Meeting.id == meeting_id, models.Meeting.team_id == access.team_id
-        )
+        select(models.Meeting)
+        .where(models.Meeting.id == meeting_id, models.Meeting.team_id == access.team_id)
+        # Sessions don't expire on commit; reload so a row read before an UPDATE isn't stale.
+        .execution_options(populate_existing=True)
     )
     if meeting is None:
         raise not_found("Meeting")
@@ -82,9 +84,18 @@ async def _lock_active(
     return meeting
 
 
+def _meeting_now(meeting: models.Meeting, real_now: datetime) -> datetime:
+    return meeting_now(meeting.started_at, meeting.real_started_at, meeting.ended_at, real_now)
+
+
 async def meeting_out(
-    session: AsyncSession, access: TeamAccess, meeting: models.Meeting, now: datetime
+    session: AsyncSession,
+    access: TeamAccess,
+    meeting: models.Meeting,
+    now: datetime,
+    real_now: datetime,
 ) -> MeetingOut:
+    """`now` is business time (APP_NOW, for overdue flags); `real_now` drives the timer."""
     users = await users_by_id(session)
     attendee_ids = (
         await session.scalars(
@@ -115,7 +126,8 @@ async def meeting_out(
         ended_at=meeting.ended_at,
         section=meeting.section,  # type: ignore[arg-type]
         section_started_at=meeting.section_started_at,
-        server_now=now,
+        wrapping_up_at=meeting.wrapping_up_at,
+        server_now=_meeting_now(meeting, real_now),
         agenda=[AgendaItemOut(section=s, minutes=m) for s, m in AGENDA],
         attendees=sorted(
             (UserOut.model_validate(users[u]) for u in attendee_ids), key=lambda u: u.name
@@ -127,12 +139,15 @@ async def meeting_out(
 
 
 async def get_meeting(
-    session: AsyncSession, access: TeamAccess, meeting_id: str, now: datetime
+    session: AsyncSession, access: TeamAccess, meeting_id: str, now: datetime, real_now: datetime
 ) -> MeetingOut:
-    return await meeting_out(session, access, await _meeting(session, access, meeting_id), now)
+    meeting = await _meeting(session, access, meeting_id)
+    return await meeting_out(session, access, meeting, now, real_now)
 
 
-async def get_active(session: AsyncSession, access: TeamAccess, now: datetime) -> MeetingOut:
+async def get_active(
+    session: AsyncSession, access: TeamAccess, now: datetime, real_now: datetime
+) -> MeetingOut:
     meeting = await session.scalar(
         select(models.Meeting).where(
             models.Meeting.team_id == access.team_id, models.Meeting.ended_at.is_(None)
@@ -140,10 +155,12 @@ async def get_active(session: AsyncSession, access: TeamAccess, now: datetime) -
     )
     if meeting is None:
         raise ApiError(404, "not_found", "No meeting is running for this team")
-    return await meeting_out(session, access, meeting, now)
+    return await meeting_out(session, access, meeting, now, real_now)
 
 
-async def start(session: AsyncSession, access: TeamAccess, now: datetime) -> MeetingOut:
+async def start(
+    session: AsyncSession, access: TeamAccess, now: datetime, real_now: datetime
+) -> MeetingOut:
     """The caller becomes facilitator. The partial unique index allows one active meeting."""
     meeting_id = await session.scalar(
         insert(models.Meeting)
@@ -151,6 +168,7 @@ async def start(session: AsyncSession, access: TeamAccess, now: datetime) -> Mee
             team_id=access.team_id,
             facilitator_id=access.user.id,
             started_at=now,
+            real_started_at=real_now,
             section=AGENDA[0][0],
             section_started_at=now,
         )
@@ -164,11 +182,11 @@ async def start(session: AsyncSession, access: TeamAccess, now: datetime) -> Mee
     session.add(models.MeetingAttendee(meeting_id=meeting_id, user_id=access.user.id))
     await publish(session, access.team_id, ["meeting"], meeting_id)
     await session.commit()
-    return await get_meeting(session, access, meeting_id, now)
+    return await get_meeting(session, access, meeting_id, now, real_now)
 
 
 async def join(
-    session: AsyncSession, access: TeamAccess, meeting_id: str, now: datetime
+    session: AsyncSession, access: TeamAccess, meeting_id: str, now: datetime, real_now: datetime
 ) -> MeetingOut:
     """Anyone who can read the team can join. Joining twice is fine."""
     await _lock_active(session, access, meeting_id)
@@ -179,13 +197,21 @@ async def join(
     )
     await publish(session, access.team_id, ["meeting"], meeting_id)
     await session.commit()
-    return await get_meeting(session, access, meeting_id, now)
+    return await get_meeting(session, access, meeting_id, now, real_now)
 
 
 async def set_section(
-    session: AsyncSession, access: TeamAccess, meeting_id: str, section: Section, now: datetime
+    session: AsyncSession,
+    access: TeamAccess,
+    meeting_id: str,
+    section: Section,
+    now: datetime,
+    real_now: datetime,
 ) -> MeetingOut:
     """Facilitator only, any section. Choosing the current one again keeps its timer."""
+    # started_at and real_started_at never change, so reading them before the conditional
+    # UPDATE is race-free; the UPDATE alone decides whether the move happens.
+    meeting = await _meeting(session, access, meeting_id)
     changed = await session.scalar(
         update(models.Meeting)
         .where(
@@ -195,23 +221,33 @@ async def set_section(
             models.Meeting.facilitator_id == access.user.id,
             models.Meeting.section.is_distinct_from(section),
         )
-        .values(section=section, section_started_at=now)
+        # Ratings live in Conclude, so leaving it also cancels a wrap-up.
+        .values(
+            section=section,
+            section_started_at=_meeting_now(meeting, real_now),
+            wrapping_up_at=None,
+        )
         .returning(models.Meeting.id)
     )
     if changed is not None:
         await publish(session, access.team_id, ["meeting"], meeting_id)
     await session.commit()
     if changed is None:
-        meeting = await _meeting(session, access, meeting_id)
+        await session.refresh(meeting)
         if meeting.ended_at is not None:
             raise _ended()
         if meeting.facilitator_id != access.user.id:
             raise _not_facilitator()
-    return await get_meeting(session, access, meeting_id, now)
+    return await get_meeting(session, access, meeting_id, now, real_now)
 
 
 async def rate(
-    session: AsyncSession, access: TeamAccess, meeting_id: str, rating: int, now: datetime
+    session: AsyncSession,
+    access: TeamAccess,
+    meeting_id: str,
+    rating: int,
+    now: datetime,
+    real_now: datetime,
 ) -> MeetingOut:
     """Attending Admins and Team Members rate 1-10 in Conclude, and can change it until the end."""
     meeting = await _lock_active(session, access, meeting_id)
@@ -234,13 +270,65 @@ async def rate(
     )
     await publish(session, access.team_id, ["meeting"], meeting_id)
     await session.commit()
-    return await get_meeting(session, access, meeting_id, now)
+    return await get_meeting(session, access, meeting_id, now, real_now)
+
+
+def _wrap_up_values(meeting: models.Meeting, real_now: datetime) -> dict[str, Any]:
+    at = _meeting_now(meeting, real_now)
+    return {
+        "wrapping_up_at": at,
+        "section": "conclude",
+        # Already in Conclude: keep its timer, as choosing the current section again does.
+        "section_started_at": case(
+            (models.Meeting.section == "conclude", models.Meeting.section_started_at), else_=at
+        ),
+    }
+
+
+async def set_wrap_up(
+    session: AsyncSession,
+    access: TeamAccess,
+    meeting_id: str,
+    wrapping_up: bool,
+    now: datetime,
+    real_now: datetime,
+) -> MeetingOut:
+    """Facilitator only. Starting moves the meeting to Conclude, where ratings open (brief
+    2.5), and asks every attendee to rate before it closes; cancelling goes back to the
+    meeting and stays in Conclude. Both are idempotent: a second start keeps the first time.
+    """
+    meeting = await _meeting(session, access, meeting_id)
+    changed = await session.scalar(
+        update(models.Meeting)
+        .where(
+            models.Meeting.id == meeting_id,
+            models.Meeting.team_id == access.team_id,
+            models.Meeting.ended_at.is_(None),
+            models.Meeting.facilitator_id == access.user.id,
+            models.Meeting.wrapping_up_at.is_(None)
+            if wrapping_up
+            else models.Meeting.wrapping_up_at.is_not(None),
+        )
+        .values(_wrap_up_values(meeting, real_now) if wrapping_up else {"wrapping_up_at": None})
+        .returning(models.Meeting.id)
+    )
+    if changed is not None:
+        await publish(session, access.team_id, ["meeting"], meeting_id)
+    await session.commit()
+    if changed is None:
+        await session.refresh(meeting)
+        if meeting.ended_at is not None:
+            raise _ended()
+        if meeting.facilitator_id != access.user.id:
+            raise _not_facilitator()
+    return await get_meeting(session, access, meeting_id, now, real_now)
 
 
 async def end(
-    session: AsyncSession, access: TeamAccess, meeting_id: str, now: datetime
+    session: AsyncSession, access: TeamAccess, meeting_id: str, now: datetime, real_now: datetime
 ) -> MeetingOut:
     """Facilitator only, from any section. Writes the summary snapshot in the same transaction."""
+    meeting = await _meeting(session, access, meeting_id)
     ended = await session.scalar(
         update(models.Meeting)
         .where(
@@ -249,21 +337,21 @@ async def end(
             models.Meeting.ended_at.is_(None),
             models.Meeting.facilitator_id == access.user.id,
         )
-        .values(ended_at=now)
+        .values(ended_at=_meeting_now(meeting, real_now))
         .returning(models.Meeting)
     )
     if ended is None:
-        meeting = await _meeting(session, access, meeting_id)
+        await session.refresh(meeting)
         raise _ended() if meeting.ended_at is not None else _not_facilitator()
 
-    session.add(await _snapshot(session, access, ended, now))
+    session.add(await _snapshot(session, access, ended))
     await publish(session, access.team_id, ["meeting"], meeting_id)
     await session.commit()
-    return await get_meeting(session, access, meeting_id, now)
+    return await get_meeting(session, access, meeting_id, now, real_now)
 
 
 async def _snapshot(
-    session: AsyncSession, access: TeamAccess, meeting: models.Meeting, now: datetime
+    session: AsyncSession, access: TeamAccess, meeting: models.Meeting
 ) -> models.MeetingSummarySnapshot:
     reviewed = last_closed_week(meeting.started_at)
     measurables = (
@@ -304,7 +392,9 @@ async def _snapshot(
         attendee_ids=attendees.all(),
         ratings=ratings.all(),
     )
-    return models.MeetingSummarySnapshot(meeting_id=meeting.id, **asdict(summary), created_at=now)
+    return models.MeetingSummarySnapshot(
+        meeting_id=meeting.id, **asdict(summary), created_at=meeting.ended_at
+    )
 
 
 async def summary(session: AsyncSession, access: TeamAccess, meeting_id: str) -> MeetingSummaryOut:

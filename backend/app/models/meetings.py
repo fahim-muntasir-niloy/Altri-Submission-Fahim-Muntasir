@@ -27,18 +27,27 @@ class Meeting(Base):
     facilitator_id: Mapped[str] = mapped_column(ForeignKey("app_user.id"))
     started_at: Mapped[datetime] = mapped_column(Timestamp)
     ended_at: Mapped[datetime | None] = mapped_column(Timestamp)
+    # Real (system) time at the start. Meeting times are started_at plus real time elapsed
+    # since then (rules.meetings.meeting_now), so the timer moves although APP_NOW is fixed.
+    real_started_at: Mapped[datetime | None] = mapped_column(Timestamp)
     # Server-owned agenda state; clients compute elapsed time from section_started_at.
     section: Mapped[str | None] = mapped_column(Text)
     section_started_at: Mapped[datetime | None] = mapped_column(Timestamp)
+    # Set when the facilitator clicks End: attendees are asked to rate before it closes.
+    wrapping_up_at: Mapped[datetime | None] = mapped_column(Timestamp)
 
     __table_args__ = (
         UniqueConstraint("id", "team_id"),
         CheckConstraint("section IN ('scorecard', 'ids', 'conclude')", name="section_valid"),
         CheckConstraint(
-            "ended_at IS NOT NULL OR (section IS NOT NULL AND section_started_at IS NOT NULL)",
+            "ended_at IS NOT NULL OR (section IS NOT NULL AND section_started_at IS NOT NULL"
+            " AND real_started_at IS NOT NULL)",
             name="active_has_section",
         ),
         CheckConstraint("ended_at IS NULL OR ended_at >= started_at", name="ends_after_start"),
+        CheckConstraint(
+            "wrapping_up_at IS NULL OR wrapping_up_at >= started_at", name="wraps_up_after_start"
+        ),
         Index(
             "uq_meeting_one_active_per_team",
             "team_id",

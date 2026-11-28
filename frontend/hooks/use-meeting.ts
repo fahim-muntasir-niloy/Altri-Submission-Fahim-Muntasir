@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { teamKey } from "@/hooks/use-team";
 import { ApiError } from "@/lib/api/client";
 import {
+  cancelWrapUp,
   endMeeting,
   getActiveMeeting,
   getMeeting,
@@ -14,6 +15,7 @@ import {
   rateMeeting,
   setSection,
   startMeeting,
+  startWrapUp,
   type Meeting,
   type Section,
 } from "@/lib/api/meetings";
@@ -101,6 +103,13 @@ export function useSetSection(teamId: string, meetingId: string) {
 
 export function useRateMeeting(teamId: string, meetingId: string) {
   return useMeetingMutation(teamId, (rating: number) => rateMeeting(teamId, meetingId, rating));
+}
+
+/** Start (true) or cancel (false) the wrap-up, where attendees are asked to rate before the end. */
+export function useWrapUp(teamId: string, meetingId: string) {
+  return useMeetingMutation(teamId, (wrapping: boolean) =>
+    wrapping ? startWrapUp(teamId, meetingId) : cancelWrapUp(teamId, meetingId),
+  );
 }
 
 export function useEndMeeting(teamId: string, meetingId: string) {

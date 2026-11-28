@@ -32,7 +32,7 @@ async def meeting_socket(
         async with websocket.app.state.sessionmaker() as session:
             user = await user_for_token(session, token)
             access = await resolve_team_access(session, user, team_id)
-            await meetings.get_meeting(session, access, meeting_id, clock.now())
+            await meetings.get_meeting(session, access, meeting_id, clock.now(), clock.real_now())
     except ApiError as error:
         await websocket.close(code=4000 + error.status, reason=error.message)
         return
@@ -42,7 +42,9 @@ async def meeting_socket(
     hub.add(subscriber)
     try:
         async with websocket.app.state.sessionmaker() as session:
-            state = await meetings.get_meeting(session, access, meeting_id, clock.now())
+            state = await meetings.get_meeting(
+                session, access, meeting_id, clock.now(), clock.real_now()
+            )
         await websocket.send_json(meeting_message(state))
         while True:
             await websocket.receive_text()

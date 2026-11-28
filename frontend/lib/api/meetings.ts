@@ -18,6 +18,8 @@ export type Meeting = {
   ended_at: string | null;
   section: Section | null;
   section_started_at: string | null;
+  /** Set while the facilitator is ending the meeting and attendees are asked to rate. */
+  wrapping_up_at: string | null;
   /** Server clock when this state was built; the timer measures from it, never the browser's clock. */
   server_now: string;
   agenda: AgendaItem[];
@@ -54,6 +56,10 @@ export const setSection = (teamId: string, id: string, section: Section) =>
   api<Meeting>(`${base(teamId)}/${id}`, { method: "PATCH", body: { section } });
 export const rateMeeting = (teamId: string, id: string, rating: number) =>
   api<Meeting>(`${base(teamId)}/${id}/ratings/me`, { method: "PUT", body: { rating } });
+export const startWrapUp = (teamId: string, id: string) =>
+  api<Meeting>(`${base(teamId)}/${id}/wrap-up`, { method: "POST" });
+export const cancelWrapUp = (teamId: string, id: string) =>
+  api<Meeting>(`${base(teamId)}/${id}/wrap-up`, { method: "DELETE" });
 export const endMeeting = (teamId: string, id: string) => api<Meeting>(`${base(teamId)}/${id}/end`, { method: "POST" });
 export const getMeetingSummary = (teamId: string, id: string) => api<MeetingSummary>(`${base(teamId)}/${id}/summary`);
 

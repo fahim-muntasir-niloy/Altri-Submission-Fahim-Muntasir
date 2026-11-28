@@ -1,9 +1,10 @@
 from collections.abc import Callable, Iterator
+from datetime import UTC, datetime, timedelta
 
 import pytest
 from fastapi.testclient import TestClient
 
-from app.core.config import get_settings
+from app.core import clock
 from app.main import app
 
 AsUser = Callable[[str], dict[str, str]]
@@ -27,17 +28,20 @@ def as_user(client: TestClient) -> AsUser:
     return headers
 
 
-SetNow = Callable[[str], None]
+class RealClock:
+    """Stands in for the system clock that meeting timers run on."""
+
+    def __init__(self) -> None:
+        # Deliberately far from APP_NOW: meeting times must not depend on the real date.
+        self.at = datetime(2030, 3, 4, 12, 0, tzinfo=UTC)
+
+    def advance(self, **delta: float) -> None:
+        self.at += timedelta(**delta)
 
 
-@pytest.fixture
-def set_now(monkeypatch: pytest.MonkeyPatch) -> Iterator[SetNow]:
-    """Move APP_NOW during a test (e.g. to see a section timer reset)."""
-
-    def move(iso: str) -> None:
-        monkeypatch.setenv("APP_NOW", iso)
-        get_settings.cache_clear()
-
-    yield move
-    monkeypatch.delenv("APP_NOW", raising=False)
-    get_settings.cache_clear()
+@pytest.fixture(autouse=True)
+def real_clock(monkeypatch: pytest.MonkeyPatch) -> RealClock:
+    """Freeze real time so meeting timestamps are exact; tests move it with `advance`."""
+    fake = RealClock()
+    monkeypatch.setattr(clock, "real_now", lambda: fake.at)
+    return fake

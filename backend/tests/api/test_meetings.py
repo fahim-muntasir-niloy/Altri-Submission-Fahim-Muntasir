@@ -4,7 +4,7 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 
-from tests.api.conftest import AsUser, SetNow
+from tests.api.conftest import AsUser, RealClock
 
 MEETINGS = "/teams/team_lead/meetings"
 
@@ -83,7 +83,7 @@ def test_other_team_cannot_see_or_join(client: TestClient, as_user: AsUser) -> N
 
 
 def test_only_facilitator_moves_sections(
-    client: TestClient, as_user: AsUser, set_now: SetNow
+    client: TestClient, as_user: AsUser, real_clock: RealClock
 ) -> None:
     meeting = start(client, as_user)
     response = client.patch(
@@ -92,18 +92,47 @@ def test_only_facilitator_moves_sections(
     assert response.status_code == 403
     assert response.json()["error"]["code"] == "not_facilitator"
 
-    set_now("2026-11-11T15:07:00Z")
+    real_clock.advance(minutes=7)
     moved = move_to(client, as_user, meeting["id"], "ids")
     assert (moved["section"], moved["section_started_at"]) == ("ids", "2026-11-11T15:07:00Z")
 
     # Choosing the current section again (a double click) keeps its timer.
-    set_now("2026-11-11T15:08:00Z")
+    real_clock.advance(minutes=1)
     again = move_to(client, as_user, meeting["id"], "ids")
     assert again["section_started_at"] == "2026-11-11T15:07:00Z"
     assert again["server_now"] == "2026-11-11T15:08:00Z"
 
     # Any section, at any time, including back.
     assert move_to(client, as_user, meeting["id"], "scorecard")["section"] == "scorecard"
+
+
+def test_section_timer_runs_on_real_time_while_app_now_stays_fixed(
+    client: TestClient, as_user: AsUser, real_clock: RealClock
+) -> None:
+    meeting = start(client, as_user)
+    real_clock.advance(minutes=6, seconds=15)
+
+    # A refresh, or a second browser joining late, sees the same elapsed time.
+    for user in ("u3", "u5"):
+        state = client.get(f"{MEETINGS}/{meeting['id']}", headers=as_user(user)).json()
+        assert state["section_started_at"] == "2026-11-11T15:00:00Z"
+        assert state["server_now"] == "2026-11-11T15:06:15Z"  # Scorecard is over its 5 min
+        assert state["section"] == "scorecard"  # and doesn't advance on its own
+    # Business "now" is still APP_NOW.
+    assert client.get("/health").json()["now"] == "2026-11-11T15:00:00Z"
+
+    move_to(client, as_user, meeting["id"], "ids")
+    real_clock.advance(minutes=64)
+    ended = client.post(f"{MEETINGS}/{meeting['id']}/end", headers=as_user("u3")).json()
+    assert ended["ended_at"] == ended["server_now"] == "2026-11-11T16:10:15Z"
+
+    real_clock.advance(hours=1)
+    summary = client.get(f"{MEETINGS}/{meeting['id']}/summary", headers=as_user("u5")).json()
+    assert (summary["started_at"], summary["ended_at"]) == (
+        "2026-11-11T15:00:00Z",
+        "2026-11-11T16:10:15Z",
+    )
+    assert summary["scorecard_week"] == "2026-11-02"
 
 
 def test_invalid_section_is_422(client: TestClient, as_user: AsUser) -> None:
@@ -185,6 +214,56 @@ def test_end_records_a_summary_that_later_edits_dont_change(
     )
 
 
+def test_wrap_up_moves_to_conclude_and_opens_ratings(
+    client: TestClient, as_user: AsUser, real_clock: RealClock
+) -> None:
+    meeting = start(client, as_user)
+    url = f"{MEETINGS}/{meeting['id']}"
+    client.post(f"{url}/attendees", headers=as_user("u2"))
+    assert meeting["wrapping_up_at"] is None
+
+    # Only the facilitator; an Observer is refused before that check.
+    assert client.post(f"{url}/wrap-up", headers=as_user("u2")).status_code == 403
+    assert client.post(f"{url}/wrap-up", headers=as_user("u5")).status_code == 403
+
+    real_clock.advance(minutes=3)
+    wrapping = client.post(f"{url}/wrap-up", headers=as_user("u3")).json()
+    assert wrapping["wrapping_up_at"] == "2026-11-11T15:03:00Z"
+    assert (wrapping["section"], wrapping["section_started_at"]) == (
+        "conclude",
+        "2026-11-11T15:03:00Z",
+    )
+    rated = client.put(f"{url}/ratings/me", json={"rating": 9}, headers=as_user("u2"))
+    assert rated.status_code == 200
+
+    # A second click keeps the first time.
+    real_clock.advance(minutes=1)
+    again = client.post(f"{url}/wrap-up", headers=as_user("u3")).json()
+    assert again["wrapping_up_at"] == "2026-11-11T15:03:00Z"
+
+    # Keep going stays in Conclude, where ratings stay open.
+    kept = client.delete(f"{url}/wrap-up", headers=as_user("u3")).json()
+    assert (kept["wrapping_up_at"], kept["section"]) == (None, "conclude")
+    assert kept["section_started_at"] == "2026-11-11T15:03:00Z"
+
+
+def test_wrap_up_in_conclude_keeps_its_timer_and_leaving_cancels_it(
+    client: TestClient, as_user: AsUser, real_clock: RealClock
+) -> None:
+    meeting = start(client, as_user)
+    url = f"{MEETINGS}/{meeting['id']}"
+    move_to(client, as_user, meeting["id"], "conclude")
+    real_clock.advance(minutes=4)
+    wrapping = client.post(f"{url}/wrap-up", headers=as_user("u3")).json()
+    assert wrapping["section_started_at"] == "2026-11-11T15:00:00Z"
+    assert wrapping["wrapping_up_at"] == "2026-11-11T15:04:00Z"
+
+    left = move_to(client, as_user, meeting["id"], "ids")
+    assert left["wrapping_up_at"] is None
+    response = client.put(f"{url}/ratings/me", json={"rating": 7}, headers=as_user("u3"))
+    assert response.json()["error"]["code"] == "not_in_conclude"
+
+
 @pytest.mark.parametrize(
     ("method", "suffix", "body"),
     [
@@ -192,6 +271,8 @@ def test_end_records_a_summary_that_later_edits_dont_change(
         ("patch", "", {"section": "ids"}),
         ("put", "/ratings/me", {"rating": 5}),
         ("post", "/end", None),
+        ("post", "/wrap-up", None),
+        ("delete", "/wrap-up", None),
     ],
 )
 def test_ended_meeting_refuses_changes(

@@ -44,4 +44,6 @@ Tests use their own database (`altri_test`), created and migrated automatically,
 - **Meetings:** the facilitator can move to any section, forwards or back, and end from any section. Choosing the current section again doesn't reset its timer.
 - **Joining** a meeting is explicit (the meeting page joins on load); attendance isn't removed when someone closes the tab.
 - **Ratings** open in Conclude and can be changed until the meeting ends; only attendees who are Admins or Team Members can rate.
+- **Ending asks for stars first:** End meeting moves to Conclude and pops up a 10-star rating for every attending Admin and Team Member. The facilitator sees who has rated, then ends it or keeps going. Nothing ends on a timer; `POST …/end` still ends the meeting directly.
+- **Meeting clock:** `APP_NOW` is fixed, so meeting times (section start, end, the timer) run on a per-meeting clock that starts at `APP_NOW` and moves at real speed. Rules always use `APP_NOW`.
 - **Summary Measurable statuses** are for the last closed week at the meeting's start, recorded when the meeting ends.

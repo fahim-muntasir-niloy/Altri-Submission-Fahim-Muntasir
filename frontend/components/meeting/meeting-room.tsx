@@ -12,6 +12,7 @@ import { MeetingSection } from "@/components/meeting/meeting-section";
 import { MeetingSummary } from "@/components/meeting/meeting-summary";
 import { SECTION_INFO } from "@/components/meeting/sections";
 import { SectionTimer } from "@/components/meeting/section-timer";
+import { WrapUpDialog } from "@/components/meeting/wrap-up-dialog";
 import { teamPageHref } from "@/components/team/team-pages";
 import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -84,6 +85,7 @@ function LiveMeeting({ teamId, state }: { teamId: string; state: ReceivedMeeting
         </div>
       </div>
       <MeetingSection teamId={teamId} meeting={meeting} />
+      <WrapUpDialog teamId={teamId} meeting={meeting} />
     </div>
   );
 }

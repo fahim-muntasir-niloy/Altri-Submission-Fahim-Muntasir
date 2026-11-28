@@ -82,7 +82,7 @@ class Hub:
             )
             if meeting is None:
                 return None
-            return await meeting_out(session, access, meeting, clock.now())
+            return await meeting_out(session, access, meeting, clock.now(), clock.real_now())
 
     async def _send(self, subscribers: list[Subscriber], message: dict[str, Any]) -> None:
         results = await asyncio.gather(

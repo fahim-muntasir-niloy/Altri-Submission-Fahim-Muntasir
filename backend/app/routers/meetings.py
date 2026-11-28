@@ -21,7 +21,7 @@ STATE_CHANGE_ERRORS = error_responses(401, 403, 404, 409, 422)
     responses=error_responses(401, 403, 404, 409),
 )
 async def start_meeting(access: TeamWrite, session: Session) -> MeetingOut:
-    return await meetings.start(session, access, clock.now())
+    return await meetings.start(session, access, clock.now(), clock.real_now())
 
 
 @router.get(
@@ -31,7 +31,7 @@ async def start_meeting(access: TeamWrite, session: Session) -> MeetingOut:
     responses=READ_ERRORS,
 )
 async def active_meeting(access: TeamRead, session: Session) -> MeetingOut:
-    return await meetings.get_active(session, access, clock.now())
+    return await meetings.get_active(session, access, clock.now(), clock.real_now())
 
 
 @router.get(
@@ -41,7 +41,7 @@ async def active_meeting(access: TeamRead, session: Session) -> MeetingOut:
     responses=READ_ERRORS,
 )
 async def get_meeting(access: TeamRead, session: Session, meeting_id: PathId) -> MeetingOut:
-    return await meetings.get_meeting(session, access, meeting_id, clock.now())
+    return await meetings.get_meeting(session, access, meeting_id, clock.now(), clock.real_now())
 
 
 @router.post(
@@ -51,7 +51,7 @@ async def get_meeting(access: TeamRead, session: Session, meeting_id: PathId) ->
     responses=error_responses(401, 403, 404, 409),
 )
 async def join_meeting(access: TeamRead, session: Session, meeting_id: PathId) -> MeetingOut:
-    return await meetings.join(session, access, meeting_id, clock.now())
+    return await meetings.join(session, access, meeting_id, clock.now(), clock.real_now())
 
 
 @router.patch(
@@ -63,7 +63,9 @@ async def join_meeting(access: TeamRead, session: Session, meeting_id: PathId) -
 async def set_section(
     access: TeamWrite, session: Session, meeting_id: PathId, body: SectionIn
 ) -> MeetingOut:
-    return await meetings.set_section(session, access, meeting_id, body.section, clock.now())
+    return await meetings.set_section(
+        session, access, meeting_id, body.section, clock.now(), clock.real_now()
+    )
 
 
 @router.put(
@@ -75,7 +77,33 @@ async def set_section(
 async def rate_meeting(
     access: TeamWrite, session: Session, meeting_id: PathId, body: RatingIn
 ) -> MeetingOut:
-    return await meetings.rate(session, access, meeting_id, body.rating, clock.now())
+    return await meetings.rate(
+        session, access, meeting_id, body.rating, clock.now(), clock.real_now()
+    )
+
+
+@router.post(
+    "/{meeting_id}/wrap-up",
+    summary="Start ending: move to Conclude and ask attendees to rate (facilitator only)",
+    response_model=MeetingOut,
+    responses=error_responses(401, 403, 404, 409),
+)
+async def start_wrap_up(access: TeamWrite, session: Session, meeting_id: PathId) -> MeetingOut:
+    return await meetings.set_wrap_up(
+        session, access, meeting_id, True, clock.now(), clock.real_now()
+    )
+
+
+@router.delete(
+    "/{meeting_id}/wrap-up",
+    summary="Go back to the meeting instead of ending it (facilitator only)",
+    response_model=MeetingOut,
+    responses=error_responses(401, 403, 404, 409),
+)
+async def cancel_wrap_up(access: TeamWrite, session: Session, meeting_id: PathId) -> MeetingOut:
+    return await meetings.set_wrap_up(
+        session, access, meeting_id, False, clock.now(), clock.real_now()
+    )
 
 
 @router.post(
@@ -85,7 +113,7 @@ async def rate_meeting(
     responses=error_responses(401, 403, 404, 409),
 )
 async def end_meeting(access: TeamWrite, session: Session, meeting_id: PathId) -> MeetingOut:
-    return await meetings.end(session, access, meeting_id, clock.now())
+    return await meetings.end(session, access, meeting_id, clock.now(), clock.real_now())
 
 
 @router.get(

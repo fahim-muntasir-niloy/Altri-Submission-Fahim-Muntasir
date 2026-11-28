@@ -134,6 +134,7 @@ These are checked against an answer key. Get them right before anything else.
 - **Now:**
   - Read "now" only from `APP_NOW` (default `2026-11-11T15:00:00Z`), through one `clock.now()` helper.
   - Never call `datetime.now()`, `Date.now()` or `new Date()` for business logic.
+  - The one exception is the meeting clock: `clock.real_now()` measures elapsed time, and a meeting's times are `started_at + (real now − real_started_at)` (`rules.meetings.meeting_now`). Never use it for rules.
 - **Storage:** timestamps are UTC `timestamptz`. Due dates are a plain `date` in company time.
 - **Rounding:** round half up. In Python use `Decimal` + `ROUND_HALF_UP`, never `round()`. Don't round in JS; display what the API returns.
 - **Rules:** all rules in brief 2.6 live as pure functions in `backend/app/rules/`. The rules report and the API use the same functions, with no duplicate logic in the frontend.

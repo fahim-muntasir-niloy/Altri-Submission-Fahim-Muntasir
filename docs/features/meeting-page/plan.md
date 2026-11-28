@@ -57,7 +57,7 @@ Out of scope: a meeting history page (brief), facilitator handoff (brief), sound
   - **Scorecard:** the existing `ScorecardCard` (inline edit, Make it an Issue).
   - **IDS:** the existing `IssuesCard` (solve, priority, + To-Do), plus the To-Dos created in this meeting so far, in a narrow side column.
   - **Conclude:** the meeting's new To-Dos (recap), then ratings. You can rate if you're an attending Admin or Team Member: a 1–10 toggle group that you can change until the end. Each attendee shows rated/not yet. The average is not computed here; the summary returns the rating.
-- **End meeting:** an `AlertDialog` confirm, because it can't be undone. After it ends, every browser switches to the summary when the socket sends `ended_at`.
+- **End meeting:** starts the wrap-up, where everyone is asked for stars and the facilitator confirms the end (see `docs/features/meeting-wrap-up/plan.md`; this replaced the `AlertDialog` confirm). After it ends, every browser switches to the summary when the socket sends `ended_at`.
 - **Summary view:**
   - Measurable statuses for `scorecard_week` (the existing status badges).
   - Issues solved and To-Dos created (owner, due date).
@@ -73,7 +73,7 @@ Out of scope: a meeting history page (brief), facilitator handoff (brief), sound
 - `agenda-steps`
 - `section-timer`
 - `attendee-stack`
-- `facilitator-controls` (incl. the end dialog)
+- `facilitator-controls`; `wrap-up-dialog` (stars + end confirm), `star-rating`, `rating-list`
 - `conclude-section`
 - `rating-picker`
 - `meeting-todos` (new To-Dos list, used in IDS and Conclude)
@@ -98,7 +98,7 @@ Pages under `app/teams/[teamId]/meeting/` and `app/teams/[teamId]/meetings/[meet
 ### Dependencies
 
 - `@playwright/test`: required by the brief for the two-browser test.
-- shadcn `alert-dialog` (end confirm) and `toggle-group` (1–10 rating): generated components, no new runtime packages beyond what shadcn pulls in.
+- shadcn `alert-dialog` and `toggle-group`: generated components, no new runtime packages beyond what shadcn pulls in. (The wrap-up later replaced both on the meeting page with a `dialog` and star rating.)
 
 ### Tradeoffs
 
@@ -130,12 +130,12 @@ Pages under `app/teams/[teamId]/meeting/` and `app/teams/[teamId]/meetings/[meet
   - rating;
   - end switching the member to the summary;
   - the Live badge clearing.
-- **Clock blocker:** `clock.now()` returns `APP_NOW` unchanged, so every meeting timestamp (`started_at`, `section_started_at`, `server_now`) is the same instant. The timer then only counts time since the browser loaded the state: a refresh restarts it at 0:00, and two browsers that joined at different times show different times. This breaks "everyone sees the same timer" and needs a backend clock decision (see the open question below).
+- **Meeting clock (was a blocker, fixed):** with `APP_NOW` fixed, every meeting timestamp was the same instant, so a refresh restarted the timer at 0:00 and two browsers disagreed. Now each meeting stores `real_started_at`, and its clock is `started_at + (real now − real_started_at)` (`rules.meetings.meeting_now`). `section_started_at`, `ended_at` and `server_now` come from it; business rules keep the fixed `APP_NOW`. The frontend contract didn't change. API tests freeze the real clock and advance it.
 - **Entry card** lists the sections without minutes; the minutes come only from the server's agenda.
 
 ## Open questions and assumptions
 
-- **Open: the meeting clock.** The server needs time that moves for meeting timestamps, while business rules keep the fixed `APP_NOW`. Waiting on a decision.
+- **Meeting clock (decided):** a meeting's clock starts at `APP_NOW` and runs at real speed; it stops at `ended_at`. Assumption: two meetings started under the same `APP_NOW` can overlap in time; nothing relies on meetings not overlapping, since links use `solved_in_meeting_id` / `created_in_meeting_id`.
 
 - **Where to start a meeting?** The sidebar "Meeting" item and an Overview button. Both go to the entry route, which starts or joins.
 - **Who sees "Start"?** Admins and Team Members. Observers see "No meeting running" and can join one that is.
