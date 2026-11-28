@@ -89,6 +89,7 @@ SEED_RESET=1 docker compose up                # same, wiping data back to the se
 docker compose exec backend python -m app.cli.seed  # add missing seed rows (safe to rerun)
 docker compose exec backend python -m app.cli.rules_report > rules_report.json  # always on a fresh seed
 docker compose exec -e APP_NOW=2026-11-18T15:00:00Z backend python -m app.cli.rules_report
+./test.sh                                     # ALL tests: starts the stack, pytest, then Playwright
 docker compose exec backend pytest            # rule + API tests (own altri_test DB)
 cd frontend && npx playwright install chromium  # once, for e2e
 cd frontend && npm run test:e2e              # e2e against the running stack (keeps traces on failure)

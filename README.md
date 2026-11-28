@@ -23,6 +23,14 @@ It always reports on a freshly seeded database: it reseeds inside a transaction 
 
 ### Tests
 
+All tests, unattended, from the repo root (needs Docker and Node; on Windows run it from Git Bash):
+
+```bash
+./test.sh
+```
+
+It builds and starts the stack, waits until it's healthy, runs the backend tests and then the end-to-end test, and exits non-zero if either fails. To run one part:
+
 ```bash
 docker compose exec backend pytest
 ```
@@ -32,7 +40,7 @@ Tests use their own database (`altri_test`), created and migrated automatically,
 End-to-end (Playwright, needs Node and the stack running from `docker compose up`):
 
 ```bash
-cd frontend && npm ci && npx playwright install chromium   # once
+cd frontend && npm ci && npx playwright install chromium   # once; ./test.sh does this itself
 npm run test:e2e
 ```
 
