@@ -90,9 +90,10 @@ Pages under `app/teams/[teamId]/meeting/` and `app/teams/[teamId]/meetings/[meet
   3. Both show Scorecard.
   4. The facilitator clicks Next; the member's page shows IDS within 2 s.
   5. The facilitator advances to Conclude; the member follows.
-  6. The facilitator ends the meeting; both show the summary.
+  6. The facilitator clicks End: the member gets the star popup and rates; the facilitator sees "1 of 2 rated", rates and ends.
+  7. Both show the summary with the average rating.
 - **Config:** `trace: "retain-on-failure"`. Base URLs come from env (`E2E_BASE_URL`, default `http://localhost:3000`).
-- **Fixture and clock:** the test expects the stack on a fresh seed with the default `APP_NOW` (README note: `SEED_RESET=1 docker compose up`). It asserts on section names and controls, never on timer values, so it doesn't depend on wall-clock time. It ends its own meeting, so a second run starts clean. If a run dies mid-meeting, a reseed clears it.
+- **Fixture and clock:** the test expects the stack on a fresh seed with the default `APP_NOW` (README note: `SEED_RESET=1 docker compose up`). It asserts on section names and controls, never on timer values, so it doesn't depend on wall-clock time. It ends its own meeting, and before starting it ends any meeting a crashed run left open (through the API, signing in as that meeting's facilitator), so it reruns without a reseed.
 - **Failure artifact:** commit one trace from a deliberately failing run, per brief §4.
 
 ### Dependencies
@@ -116,7 +117,7 @@ Pages under `app/teams/[teamId]/meeting/` and `app/teams/[teamId]/meetings/[meet
 - [x] Sections: Scorecard / IDS (+ new To-Dos) / Conclude (recap + rating)
 - [x] Summary view (live end + seeded meetings)
 - [x] Observer and no-access states; reconnect pill
-- [ ] Playwright: install, config, two-browser sync test, failure trace committed
+- [x] Playwright: install, config, two-browser sync test, failure trace committed (`e2e/artifacts/failed-follow-trace.zip`)
 - [ ] Check in two browsers: start, join late, refresh mid-meeting (facilitator too), over time display, Observer, light/dark, phone width
 - [ ] decisions.md §3 (client timer), README (how to run e2e, fixture/clock note), CLAUDE.md folders
 

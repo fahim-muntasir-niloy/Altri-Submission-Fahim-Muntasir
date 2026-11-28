@@ -29,6 +29,18 @@ docker compose exec backend pytest
 
 Tests use their own database (`altri_test`), created and migrated automatically, with the fixed `APP_NOW`.
 
+End-to-end (Playwright, needs Node and the stack running from `docker compose up`):
+
+```bash
+cd frontend && npm ci && npx playwright install chromium   # once
+npm run test:e2e
+```
+
+One test, two browser contexts: the facilitator (Avery, Admin) and a Team Member (Blake) each sign in through the picker. The facilitator starts the meeting and moves to IDS and then Conclude, and the member's page follows within 2 s each time. End asks both for stars, and both browsers show the summary.
+
+- **Fixtures and clock:** the test uses the seeded users and team, and the stack's default `APP_NOW`. It checks section names, ratings and the summary, never timer values, so wall-clock time doesn't matter. It ends its own meeting, and first ends any meeting a crashed run left open, so it reruns without a reseed. Backend tests freeze the real clock that meeting timers run on and move it forward on purpose.
+- **Failure artifact:** `frontend/e2e/artifacts/failed-follow-trace.zip` is the trace from a run where the member's page was deliberately expected to show "Conclude" while the facilitator had moved to IDS. Open it with `npx playwright show-trace e2e/artifacts/failed-follow-trace.zip`. Traces are kept only on failure (`playwright.config.ts`).
+
 ## Assumptions
 
 - **Seed is "safe to rerun"** means a rerun never fails or duplicates rows and keeps data users changed. `python -m app.cli.seed --reset` wipes and reloads. The rules report doesn't need it: it always computes on a fresh seed.
