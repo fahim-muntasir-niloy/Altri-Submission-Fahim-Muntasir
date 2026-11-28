@@ -57,6 +57,7 @@ It starts the stack, waits until it's healthy, then runs pytest (rules, API, rul
 - **Sign-in is a demo:** no passwords, tokens don't expire, and the browser keeps the token in `localStorage` (a real app would use an httpOnly cookie).
 - **Team isolation is enforced in the API layer**, and tests prove it, but not by Postgres row-level security as well (`docs/decisions.md` §2).
 - **Last write wins** for scores and Issue priority. Lost-update protection is a bonus item I didn't build.
+- **A new meeting appears on other team pages within 15 s, not instantly.** Only the meeting page holds a live connection; other pages poll for a running meeting, so a teammate who's already signed in may see "Start meeting" until the next check. Clicking it then shows "A meeting is already running", and the next check takes them into the meeting. A refresh fixes it at once. Later: recheck when the window regains focus, or push meeting starts to every team page.
 - **Attendance isn't presence:** joining is recorded, but closing the tab doesn't remove you.
 - **Meeting times** run at real speed from `APP_NOW`, so two meetings started under the same `APP_NOW` overlap in time.
 - **Summaries are fixed by convention:** nothing updates the snapshot table, but no trigger forbids it.
