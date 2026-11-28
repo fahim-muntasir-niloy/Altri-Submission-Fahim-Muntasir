@@ -119,7 +119,7 @@ Pages under `app/teams/[teamId]/meeting/` and `app/teams/[teamId]/meetings/[meet
 - [x] Observer and no-access states; reconnect pill
 - [x] Playwright: install, config, two-browser sync test, failure trace committed (`e2e/artifacts/failed-follow-trace.zip`)
 - [ ] Check in two browsers: start, join late, refresh mid-meeting (facilitator too), over time display, Observer, light/dark, phone width
-- [ ] decisions.md §3 (client timer), README (how to run e2e, fixture/clock note), CLAUDE.md folders
+- [x] decisions.md §3 (meeting clock), README (how to run e2e, fixture/clock note), CLAUDE.md folders
 
 ## Notes
 

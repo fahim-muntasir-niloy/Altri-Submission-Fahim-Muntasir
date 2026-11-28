@@ -27,6 +27,7 @@ docs/
   assessment-brief.docx
   project_rules.md     Starter notes: seed conventions + rules report format (given, don't edit)
   decisions.md         One-page decision record (brief 2.8)
+  scaling.md           Note on supporting 1,000 companies (brief bonus)
   features/<name>/     One folder per feature (see Workflow)
 DESIGN.md          Frontend design system
 seed/seed.json
