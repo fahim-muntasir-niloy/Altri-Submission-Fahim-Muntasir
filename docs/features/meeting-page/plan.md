@@ -118,7 +118,7 @@ Pages under `app/teams/[teamId]/meeting/` and `app/teams/[teamId]/meetings/[meet
 - [x] Summary view (live end + seeded meetings)
 - [x] Observer and no-access states; reconnect pill
 - [x] Playwright: install, config, two-browser sync test, failure trace committed (`e2e/artifacts/failed-follow-trace.zip`)
-- [ ] Check in two browsers: start, join late, refresh mid-meeting (facilitator too), over time display, Observer, light/dark, phone width
+- [x] Check in two browsers: start, join late, refresh mid-meeting (facilitator too), over time display, Observer, light/dark, phone width (agenda step names were cut off at 375 px; icons now hide below `sm`)
 - [x] decisions.md §3 (meeting clock), README (how to run e2e, fixture/clock note), CLAUDE.md folders
 
 ## Notes

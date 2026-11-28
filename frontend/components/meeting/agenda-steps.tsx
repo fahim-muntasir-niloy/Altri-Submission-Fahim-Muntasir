@@ -28,7 +28,8 @@ export function AgendaSteps({ agenda, current, onSelect, disabled }: AgendaSteps
           <>
             <span
               className={cn(
-                "grid size-7 shrink-0 place-items-center rounded-full border text-xs font-semibold",
+                // Hidden on phones: three steps share ~340px, and the names matter more than the icons.
+                "hidden size-7 shrink-0 place-items-center rounded-full border text-xs font-semibold sm:grid",
                 isCurrent && "border-transparent bg-primary-foreground text-primary",
                 done && "border-transparent bg-ok-bg text-ok",
                 !isCurrent && !done && "border-border text-muted-foreground",
@@ -54,7 +55,7 @@ export function AgendaSteps({ agenda, current, onSelect, disabled }: AgendaSteps
           </>
         );
         const className = cn(
-          "flex min-w-0 items-center gap-2.5 rounded-lg border px-3 py-2.5",
+          "flex min-w-0 items-center gap-2.5 rounded-lg border px-2.5 py-2.5 sm:px-3",
           isCurrent ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card",
         );
         return (

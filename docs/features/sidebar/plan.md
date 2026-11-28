@@ -29,7 +29,7 @@ Out of scope: new pages or links to features that don't exist yet (the Meeting p
 - [x] `AppShell` on `SidebarProvider` + `SidebarInset` with the top bar; remove `team-switcher` and `user-menu`
 - [x] ~~Section ids + scroll margin~~ replaced by routes: Overview bento + one page per area
 - [x] Check: light/dark, collapsed (Ctrl+B), page links + active state, Overview cards open their page, team and account menus, no console errors
-- [ ] Check phone width (sheet): the automated browser window couldn't be resized
+- [x] Check phone width (sheet): opens and lists the team pages at 375 px
 - [x] CLAUDE.md folders (`hooks/` holds small UI hooks too)
 
 ## Notes
