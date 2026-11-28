@@ -53,7 +53,7 @@ It starts the stack, waits until it's healthy, then runs pytest (rules, API, rul
 
 ## Known limitations
 
-- **One company.** What 1,000 would take (company-scoped access, a time zone per company, row-level security) is in [`docs/scaling.md`](docs/scaling.md).
+- **One company.** Supporting 1,000 means a shared schema with `company_id` on every table, enforced by Postgres row-level security. The design is in [`docs/scaling.md`](docs/scaling.md).
 - **Sign-in is a demo:** no passwords, tokens don't expire, and the browser keeps the token in `localStorage` (a real app would use an httpOnly cookie).
 - **Team isolation is enforced in the API layer**, and tests prove it, but not by Postgres row-level security as well (`docs/decisions.md` §2).
 - **Last write wins** for scores and Issue priority. Lost-update protection is a bonus item I didn't build.
